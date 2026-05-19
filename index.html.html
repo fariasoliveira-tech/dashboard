@@ -1,0 +1,3880 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Integral da Vida — Diego</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #0b1220;
+    --border: #334155;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --accent-blue: #3B82F6;
+    --accent-green: #10B981;
+    --accent-yellow: #F59E0B;
+    --accent-red: #EF4444;
+    --accent-purple: #8B5CF6;
+    --accent-pink: #EC4899;
+    --accent-cyan: #06B6D4;
+    --accent-orange: #F97316;
+  }
+
+  html, body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  body { padding: 16px; }
+
+  .container { max-width: 1400px; margin: 0 auto; }
+
+  /* ===== HEADER ===== */
+  header {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    background-image: linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(139,92,246,0.04) 100%);
+  }
+  header h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+  .header-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .stat-item { display: flex; flex-direction: column; }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 0.6px;
+  }
+  .stat-value {
+    font-size: 26px;
+    font-weight: 700;
+    margin-top: 6px;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-value.normal {
+    background: none;
+    -webkit-text-fill-color: var(--text-primary);
+    color: var(--text-primary);
+    font-size: 16px;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    display: flex;
+    gap: 6px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav::-webkit-scrollbar { height: 4px; }
+  nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--text-secondary);
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.25s ease;
+    font-family: inherit;
+  }
+  .tab-btn:hover {
+    background: rgba(59, 130, 246, 0.12);
+    color: var(--text-primary);
+  }
+  .tab-btn.active {
+    background: var(--accent-blue);
+    color: white;
+    box-shadow: 0 4px 12px rgba(59,130,246,0.35);
+  }
+
+  /* ===== TAB CONTENT ===== */
+  .tab-content { display: none; animation: fadeIn 0.35s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+  .card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ===== OVERVIEW GRID ===== */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .dimension-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    border-left: 4px solid var(--accent-blue);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+    cursor: pointer;
+  }
+  .dimension-card:hover { transform: translateY(-2px); }
+  .dimension-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .dimension-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;}
+  .dimension-value { font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .dimension-target { font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; }
+
+  /* ===== PROGRESS ===== */
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .circle-progress {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .circle-progress svg { transform: rotate(-90deg); display: block; }
+  .circle-progress .pct {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* ===== FORMS ===== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .form-grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .form-field { display: flex; flex-direction: column; }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-field label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  input, select, textarea {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+  }
+  input::placeholder, textarea::placeholder { color: #64748b; }
+  textarea { resize: vertical; min-height: 90px; font-family: inherit; }
+  select { cursor: pointer; }
+
+  /* Range slider */
+  .range-wrapper { display: flex; align-items: center; gap: 12px; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--border);
+    height: 6px;
+    border-radius: 3px;
+    padding: 0;
+    flex: 1;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    background: var(--accent-blue);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px;
+    background: var(--accent-blue);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+  }
+  .range-value {
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 38px;
+    text-align: right;
+    color: var(--accent-blue);
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    background: var(--accent-blue);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.1); box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+  .btn:active { transform: translateY(0); }
+  .btn-success { background: var(--accent-green); }
+  .btn-success:hover { box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+  .btn-warning { background: var(--accent-yellow); }
+  .btn-danger { background: var(--accent-red); }
+  .btn-danger:hover { box-shadow: 0 4px 12px rgba(239,68,68,0.3); }
+  .btn-secondary { background: var(--border); color: var(--text-primary); }
+  .btn-purple { background: var(--accent-purple); }
+  .btn-pink { background: var(--accent-pink); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .btn-icon { padding: 6px 8px; font-size: 12px; }
+
+  /* ===== LISTS ===== */
+  .session-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 480px;
+    overflow-y: auto;
+  }
+  .session-list::-webkit-scrollbar { width: 6px; }
+  .session-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .session-item {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.2s ease;
+  }
+  .session-item:hover { border-color: var(--accent-blue); }
+  .session-item.completed { opacity: 0.55; }
+  .session-info { flex: 1; min-width: 0; }
+  .session-time { font-size: 11px; color: var(--text-secondary); }
+  .session-title { font-size: 14px; font-weight: 600; margin: 4px 0 2px 0; }
+  .session-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+  .session-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+  .priority-critica { border-left: 4px solid var(--accent-red); }
+  .priority-alta { border-left: 4px solid var(--accent-yellow); }
+  .priority-media { border-left: 4px solid var(--accent-blue); }
+  .priority-baixa { border-left: 4px solid var(--accent-green); }
+
+  /* ===== BADGES ===== */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-critica { background: rgba(239,68,68,0.18); color: #fca5a5; }
+  .badge-alta { background: rgba(245,158,11,0.18); color: #fcd34d; }
+  .badge-media { background: rgba(59,130,246,0.18); color: #93c5fd; }
+  .badge-baixa { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+  .badge-critical-disc { background: rgba(239,68,68,0.18); color: #fca5a5; margin-left: 6px; }
+
+  /* ===== ALERTS ===== */
+  .alert {
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border-left: 4px solid;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .alert-critical { background: rgba(239, 68, 68, 0.08); border-color: var(--accent-red); }
+  .alert-warning { background: rgba(245, 158, 11, 0.08); border-color: var(--accent-yellow); }
+  .alert-success { background: rgba(16, 185, 129, 0.08); border-color: var(--accent-green); }
+  .alert-info { background: rgba(59, 130, 246, 0.08); border-color: var(--accent-blue); }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+  .empty-state .icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    top: 20px; right: 20px;
+    background: var(--accent-green);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    z-index: 1000;
+    animation: slideIn 0.3s ease;
+    max-width: 320px;
+  }
+  .toast.error { background: var(--accent-red); }
+  .toast.warning { background: var(--accent-yellow); }
+  .toast.info { background: var(--accent-blue); }
+  @keyframes slideIn {
+    from { transform: translateX(120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* ===== CHARTS ===== */
+  .chart-container {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .chart-svg { width: 100%; min-width: 400px; }
+
+  /* ===== HELPERS ===== */
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .col-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .text-secondary { color: var(--text-secondary); }
+  .text-success { color: var(--accent-green); }
+  .text-warning { color: var(--accent-yellow); }
+  .text-danger { color: var(--accent-red); }
+  .text-blue { color: var(--accent-blue); }
+  .text-purple { color: var(--accent-purple); }
+  .mt-12 { margin-top: 12px; }
+  .mb-12 { margin-bottom: 12px; }
+  .text-center { text-align: center; }
+  .small { font-size: 12px; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .summary-stat {
+    background: var(--bg-tertiary);
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .summary-stat .label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; }
+  .summary-stat .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+
+  /* ===== AGENDA ===== */
+  .agenda-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .agenda-date-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+  }
+  .agenda-date-nav button {
+    background: transparent;
+    color: var(--text-primary);
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  .agenda-date-nav button:hover { background: var(--border); }
+  .agenda-date-display {
+    font-weight: 700;
+    padding: 0 12px;
+    font-size: 13px;
+    min-width: 180px;
+    text-align: center;
+  }
+
+  .agenda-timeline {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .agenda-slot {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    border-top: 1px solid rgba(51, 65, 85, 0.5);
+    min-height: 36px;
+    position: relative;
+  }
+  .agenda-slot:first-child { border-top: none; }
+  .agenda-slot.hour-mark { border-top: 1px solid var(--border); }
+  .agenda-slot.half-mark { border-top: 1px dashed rgba(51, 65, 85, 0.4); }
+  .agenda-time-label {
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    text-align: right;
+    border-right: 1px solid var(--border);
+    background: var(--bg-secondary);
+  }
+  .agenda-time-label.hour { color: var(--text-primary); font-weight: 700; }
+  .agenda-slot-content {
+    padding: 2px 6px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .agenda-slot-content:hover { background: rgba(59, 130, 246, 0.08); }
+  .agenda-slot-content::after {
+    content: '+ Adicionar';
+    position: absolute;
+    top: 50%; right: 12px;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: var(--accent-blue);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+  .agenda-slot-content:hover::after { opacity: 0.7; }
+
+  .agenda-now-line {
+    position: absolute;
+    left: 70px;
+    right: 0;
+    height: 2px;
+    background: var(--accent-red);
+    z-index: 5;
+    pointer-events: none;
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
+  }
+  .agenda-now-line::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: -5px;
+    width: 12px;
+    height: 12px;
+    background: var(--accent-red);
+    border-radius: 50%;
+  }
+  .agenda-now-label {
+    position: absolute;
+    right: 8px;
+    top: -10px;
+    background: var(--accent-red);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .agenda-event {
+    margin: 2px 6px 2px 2px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border-left: 4px solid;
+    background: var(--bg-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    transition: transform 0.15s ease;
+    cursor: default;
+  }
+  .agenda-event:hover { transform: translateX(2px); }
+  .agenda-event.concluido { opacity: 0.55; }
+  .agenda-event.concluido .agenda-event-title { text-decoration: line-through; }
+  .agenda-event-info { flex: 1; min-width: 0; }
+  .agenda-event-time {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .agenda-event-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 2px 0;
+    word-break: break-word;
+  }
+  .agenda-event-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.3;
+  }
+  .agenda-event-actions {
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .agenda-event-actions button {
+    width: 24px; height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .agenda-event-actions .btn-done { background: var(--accent-green); }
+  .agenda-event-actions .btn-undo { background: var(--border); }
+  .agenda-event-actions .btn-del { background: var(--accent-red); }
+  .agenda-event-actions button:hover { filter: brightness(1.15); }
+
+  .cat-estudo { border-left-color: #3B82F6 !important; background: rgba(59,130,246,0.08) !important; }
+  .cat-trabalho { border-left-color: #F97316 !important; background: rgba(249,115,22,0.08) !important; }
+  .cat-exercicio { border-left-color: #10B981 !important; background: rgba(16,185,129,0.08) !important; }
+  .cat-sono { border-left-color: #06B6D4 !important; background: rgba(6,182,212,0.08) !important; }
+  .cat-devocional { border-left-color: #8B5CF6 !important; background: rgba(139,92,246,0.08) !important; }
+  .cat-reflexao { border-left-color: #A78BFA !important; background: rgba(167,139,250,0.08) !important; }
+  .cat-pessoal { border-left-color: #EC4899 !important; background: rgba(236,72,153,0.08) !important; }
+  .cat-amor { border-left-color: #F472B6 !important; background: rgba(244,114,182,0.08) !important; }
+  .cat-social { border-left-color: #06B6D4 !important; background: rgba(6,182,212,0.08) !important; }
+  .cat-outro { border-left-color: #94A3B8 !important; background: rgba(148,163,184,0.06) !important; }
+
+  .agenda-form-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--accent-blue);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .agenda-form-card.visible { display: block; animation: fadeIn 0.3s ease; }
+
+  .agenda-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .cat-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    body { padding: 8px; }
+    header { padding: 18px; }
+    header h1 { font-size: 22px; }
+    .stat-value { font-size: 20px; }
+    .overview-grid { grid-template-columns: 1fr; }
+    .form-grid, .form-grid.cols-2 { grid-template-columns: 1fr; }
+    .col-2 { grid-template-columns: 1fr; }
+    .tab-btn { padding: 8px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <h1>🎯 Dashboard Integral da Vida</h1>
+    <div class="subtitle">Diego · Auditor-Fiscal SEFAZ-CE 2026 · Visão 360° de Estudos, Trabalho, Saúde e Vida</div>
+    <div class="header-stats">
+      <div class="stat-item">
+        <div class="stat-label">Score Diário</div>
+        <div class="stat-value" id="score-display">0/100</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Total Produtivo</div>
+        <div class="stat-value" id="total-produtivo">0h</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Áreas Ativas</div>
+        <div class="stat-value" id="areas-ativas">0/8</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Hoje</div>
+        <div class="stat-value normal" id="data-hoje">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Sincronização</div>
+        <div class="stat-value normal" id="sync-indicator-header" style="font-size:13px;cursor:pointer" onclick="switchTab('integracao')" title="Clique para configurar">
+          <span id="sync-dot">⚪</span> <span id="sync-text-header">Não configurado</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAV -->
+  <nav id="nav-tabs">
+    <button class="tab-btn active" data-tab="overview">📊 Visão Geral</button>
+    <button class="tab-btn" data-tab="agenda">📅 Agenda</button>
+    <button class="tab-btn" data-tab="estudos">📚 Estudos</button>
+    <button class="tab-btn" data-tab="trabalho">💼 Trabalho</button>
+    <button class="tab-btn" data-tab="saude">💪 Saúde</button>
+    <button class="tab-btn" data-tab="espiritual">🙏 Espiritual</button>
+    <button class="tab-btn" data-tab="pessoal">🌱 Pessoal</button>
+    <button class="tab-btn" data-tab="integracao">🔄 Integração</button>
+  </nav>
+
+  <!-- ============ OVERVIEW ============ -->
+  <div class="tab-content active" id="tab-overview">
+    <div class="overview-grid" id="overview-cards"></div>
+
+    <div class="card">
+      <h3>🚨 Alertas & Insights</h3>
+      <div id="alerts-container"></div>
+    </div>
+
+    <div class="col-2">
+      <div class="card">
+        <h3>📊 Distribuição de Tempo Hoje</h3>
+        <div id="distribution-chart" class="chart-container"></div>
+      </div>
+      <div class="card">
+        <h3>🎯 Progresso Semanal por Dimensão</h3>
+        <div id="weekly-chart" class="chart-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ AGENDA ============ -->
+  <div class="tab-content" id="tab-agenda">
+    <div class="card">
+      <h3>📅 Agenda do Dia</h3>
+
+      <div class="agenda-controls">
+        <div class="agenda-date-nav">
+          <button onclick="agendaNavegarDia(-1)" title="Dia anterior">‹</button>
+          <div class="agenda-date-display" id="agenda-data-atual">—</div>
+          <button onclick="agendaNavegarDia(1)" title="Próximo dia">›</button>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="agendaIrHoje()">Hoje</button>
+        <button class="btn btn-sm" onclick="abrirFormCompromisso()">+ Novo Compromisso</button>
+        <div style="flex:1"></div>
+        <span class="small text-secondary" id="agenda-resumo-dia"></span>
+      </div>
+
+      <p class="small text-secondary" style="margin-bottom:8px">
+        💡 Clique em qualquer horário da timeline para criar rapidamente. Concluir (✓) um compromisso registra automaticamente na aba correspondente.
+      </p>
+    </div>
+
+    <!-- Formulário de novo/editar compromisso -->
+    <div class="agenda-form-card" id="agenda-form">
+      <h3>📝 <span id="agenda-form-titulo">Novo Compromisso</span></h3>
+      <div class="form-grid cols-2">
+        <div class="form-field">
+          <label>Data</label>
+          <input type="date" id="comp-data">
+        </div>
+        <div class="form-field">
+          <label>Horário</label>
+          <select id="comp-hora"></select>
+        </div>
+        <div class="form-field">
+          <label>Duração</label>
+          <select id="comp-duracao">
+            <option value="30">30 min</option>
+            <option value="60" selected>1 hora</option>
+            <option value="90">1h 30min</option>
+            <option value="120">2 horas</option>
+            <option value="150">2h 30min</option>
+            <option value="180">3 horas</option>
+            <option value="240">4 horas</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Categoria</label>
+          <select id="comp-categoria" onchange="atualizarCamposCompromisso()">
+            <option value="estudo">📚 Estudo</option>
+            <option value="trabalho">💼 Trabalho</option>
+            <option value="exercicio">🏃 Exercício</option>
+            <option value="sono">😴 Sono</option>
+            <option value="devocional">🙏 Devocional</option>
+            <option value="reflexao">✍️ Reflexão</option>
+            <option value="pessoal">🌱 Desenvolvimento Pessoal</option>
+            <option value="amor">💗 Vida Amorosa</option>
+            <option value="social">👥 Social</option>
+            <option value="outro">📌 Outro / Geral</option>
+          </select>
+        </div>
+
+        <!-- Campos dinâmicos por categoria -->
+        <div class="form-field" id="campo-disciplina-wrap">
+          <label>Disciplina</label>
+          <select id="comp-disciplina"></select>
+        </div>
+        <div class="form-field" id="campo-tipo-estudo-wrap">
+          <label>Tipo de Estudo</label>
+          <select id="comp-tipo-estudo">
+            <option value="videoaula">Videoaula</option>
+            <option value="questoes">Questões</option>
+            <option value="leitura">Leitura</option>
+            <option value="revisao">Revisão</option>
+            <option value="simulado">Simulado</option>
+            <option value="resumo">Resumo / Mapa Mental</option>
+          </select>
+        </div>
+        <div class="form-field" id="campo-prioridade-wrap" style="display:none">
+          <label>Prioridade</label>
+          <select id="comp-prioridade">
+            <option value="baixa">Baixa</option>
+            <option value="media" selected>Média</option>
+            <option value="alta">Alta</option>
+            <option value="critica">Crítica</option>
+          </select>
+        </div>
+        <div class="form-field" id="campo-tipo-exercicio-wrap" style="display:none">
+          <label>Tipo</label>
+          <select id="comp-tipo-exercicio">
+            <option value="corrida">Corrida</option>
+            <option value="musculacao">Musculação</option>
+            <option value="yoga">Yoga</option>
+            <option value="natacao">Natação</option>
+            <option value="ciclismo">Ciclismo</option>
+            <option value="caminhada">Caminhada</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+        <div class="form-field" id="campo-rendimento-wrap" style="display:none">
+          <label>Rendimento Previsto <span id="comp-rendimento-val" class="range-value">7/10</span></label>
+          <div class="range-wrapper">
+            <input type="range" id="comp-rendimento" min="1" max="10" value="7" oninput="document.getElementById('comp-rendimento-val').textContent=this.value+'/10'">
+          </div>
+        </div>
+        <div class="form-field" id="campo-qualidade-sono-wrap" style="display:none">
+          <label>Qualidade Estimada <span id="comp-qualidade-val" class="range-value">7/10</span></label>
+          <div class="range-wrapper">
+            <input type="range" id="comp-qualidade-sono" min="1" max="10" value="7" oninput="document.getElementById('comp-qualidade-val').textContent=this.value+'/10'">
+          </div>
+        </div>
+        <div class="form-field" id="campo-tipo-devocional-wrap" style="display:none">
+          <label>Tipo</label>
+          <select id="comp-tipo-devocional">
+            <option value="leitura-biblica">Leitura Bíblica</option>
+            <option value="oracao">Oração</option>
+            <option value="meditacao">Meditação</option>
+            <option value="louvor">Louvor</option>
+            <option value="estudo-biblico">Estudo Bíblico</option>
+          </select>
+        </div>
+        <div class="form-field" id="campo-topico-reflexao-wrap" style="display:none">
+          <label>Tópico</label>
+          <select id="comp-topico-reflexao">
+            <option value="">— Geral —</option>
+            <option value="fe">Fé</option>
+            <option value="proposito">Propósito</option>
+            <option value="gratidao">Gratidão</option>
+            <option value="desafios">Desafios</option>
+            <option value="crescimento">Crescimento</option>
+          </select>
+        </div>
+        <div class="form-field" id="campo-tipo-pessoal-wrap" style="display:none">
+          <label>Tipo</label>
+          <select id="comp-tipo-pessoal">
+            <option value="leitura">Leitura não-acadêmica</option>
+            <option value="claude">Aprendizado com Claude</option>
+            <option value="curso">Curso Online</option>
+            <option value="podcast">Podcast</option>
+            <option value="mentoria">Mentoria</option>
+            <option value="reflexao">Reflexão Pessoal</option>
+            <option value="planejamento">Planejamento</option>
+          </select>
+        </div>
+        <div class="form-field" id="campo-tipo-amor-wrap" style="display:none">
+          <label>Tipo</label>
+          <select id="comp-tipo-amor">
+            <option value="qualidade">Tempo de Qualidade</option>
+            <option value="comunicacao">Comunicação</option>
+            <option value="gesto">Gesto de Amor</option>
+            <option value="planejamento">Planejamento Conjunto</option>
+          </select>
+        </div>
+        <div class="form-field" id="campo-tipo-social-wrap" style="display:none">
+          <label>Tipo</label>
+          <select id="comp-tipo-social">
+            <option value="conversa-profunda">Conversa profunda</option>
+            <option value="encontro-amigo">Encontro com amigo</option>
+            <option value="chamada-familia">Chamada com família</option>
+            <option value="evento-social">Evento social</option>
+          </select>
+        </div>
+
+        <div class="form-field full">
+          <label>Descrição / Detalhes</label>
+          <input type="text" id="comp-descricao" placeholder="Ex: Lei 18.665/2023 — ICMS Cap. 2 · Relatório CEO · Salmo 23">
+        </div>
+      </div>
+      <div class="row mt-12">
+        <button class="btn btn-success" onclick="salvarCompromisso(false)">💾 Salvar (Planejado)</button>
+        <button class="btn" onclick="salvarCompromisso(true)">✓ Salvar e Marcar como Concluído</button>
+        <button class="btn btn-secondary" onclick="fecharFormCompromisso()">Cancelar</button>
+      </div>
+    </div>
+
+    <div class="agenda-summary" id="agenda-summary"></div>
+
+    <div class="card">
+      <h3>⏰ Linha do Tempo · <span id="agenda-data-h3">Hoje</span></h3>
+      <div class="agenda-timeline" id="agenda-timeline"></div>
+    </div>
+
+    <div class="card">
+      <h3>🔗 Como funciona a integração automática</h3>
+      <div class="small text-secondary" style="line-height:1.7">
+        Cada compromisso da agenda tem uma <strong>categoria</strong> que o conecta à aba correspondente.
+        Ao marcar um compromisso como <strong>✓ Concluído</strong>, o registro é criado automaticamente
+        (uma sessão de estudo, uma tarefa concluída, um exercício, etc.) usando o horário,
+        duração e detalhes do compromisso. Se você <strong>desfizer</strong> ou <strong>remover</strong>
+        um compromisso concluído, o registro vinculado também é removido.
+        <br><br>
+        <strong>Mapeamento:</strong>
+        📚 Estudo → aba Estudos · 💼 Trabalho → aba Trabalho · 🏃 Exercício / 😴 Sono → aba Saúde ·
+        🙏 Devocional / ✍️ Reflexão → aba Espiritual · 🌱 Pessoal / 💗 Amor → aba Pessoal ·
+        👥 Social → Vida Social · 📌 Outro → apenas planejamento (não cria registro)
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ESTUDOS ============ -->
+  <div class="tab-content" id="tab-estudos">
+    <div class="card">
+      <h3>📚 Registrar Sessão de Estudo</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Disciplina</label>
+          <select id="estudo-disciplina"></select>
+        </div>
+        <div class="form-field">
+          <label>Duração (min)</label>
+          <input type="number" id="estudo-duracao" min="1" max="480" placeholder="Ex: 60">
+        </div>
+        <div class="form-field">
+          <label>Tipo de Estudo</label>
+          <select id="estudo-tipo">
+            <option value="videoaula">Videoaula</option>
+            <option value="questoes">Questões</option>
+            <option value="leitura">Leitura</option>
+            <option value="revisao">Revisão</option>
+            <option value="simulado">Simulado</option>
+            <option value="resumo">Resumo / Mapa Mental</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Plataforma (opcional)</label>
+          <input type="text" id="estudo-plataforma" placeholder="Ex: Qconcursos, livro, PDF">
+        </div>
+        <div class="form-field full">
+          <label>Descrição / Tópico</label>
+          <input type="text" id="estudo-descricao" placeholder="Ex: Lei 18.665/2023 — ICMS Cap. 2">
+        </div>
+      </div>
+      <button class="btn btn-success" onclick="registrarEstudo()">✓ Registrar Sessão</button>
+    </div>
+
+    <div class="summary-grid" id="estudo-summary"></div>
+
+    <div class="col-2">
+      <div class="card">
+        <h3>📋 Sessões de Hoje</h3>
+        <div id="estudo-sessions-hoje" class="session-list"></div>
+      </div>
+      <div class="card">
+        <h3>📊 Disciplinas — Últimos 7 Dias</h3>
+        <div id="estudo-chart-7d" class="chart-container"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Disciplinas Críticas (RETRI · LTE · CTBGA)</h3>
+      <div id="estudo-criticas-progress"></div>
+    </div>
+  </div>
+
+  <!-- ============ TRABALHO ============ -->
+  <div class="tab-content" id="tab-trabalho">
+    <div class="card">
+      <h3>💼 Adicionar Tarefa</h3>
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>Descrição da Tarefa</label>
+          <input type="text" id="tarefa-descricao" placeholder="Ex: Relatório mensal — CEO">
+        </div>
+        <div class="form-field">
+          <label>Prioridade</label>
+          <select id="tarefa-prioridade">
+            <option value="baixa">Baixa</option>
+            <option value="media" selected>Média</option>
+            <option value="alta">Alta</option>
+            <option value="critica">Crítica</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-warning" onclick="adicionarTarefa()">+ Adicionar Tarefa</button>
+    </div>
+
+    <div class="summary-grid" id="trabalho-summary"></div>
+
+    <div class="col-2">
+      <div class="card">
+        <h3>⏳ Tarefas Pendentes</h3>
+        <div id="tarefas-pendentes" class="session-list"></div>
+      </div>
+      <div class="card">
+        <h3>✓ Tarefas Concluídas (Hoje)</h3>
+        <div id="tarefas-concluidas" class="session-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SAÚDE ============ -->
+  <div class="tab-content" id="tab-saude">
+    <div class="col-2">
+      <div class="card">
+        <h3>🏃 Registrar Exercício</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Tipo</label>
+            <select id="exercicio-tipo">
+              <option value="corrida">Corrida</option>
+              <option value="musculacao">Musculação</option>
+              <option value="yoga">Yoga</option>
+              <option value="natacao">Natação</option>
+              <option value="ciclismo">Ciclismo</option>
+              <option value="caminhada">Caminhada</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Duração (min)</label>
+            <input type="number" id="exercicio-duracao" min="1" max="300" placeholder="Ex: 30">
+          </div>
+          <div class="form-field full">
+            <label>Rendimento <span id="exercicio-rendimento-val" class="range-value">7/10</span></label>
+            <div class="range-wrapper">
+              <input type="range" id="exercicio-rendimento" min="1" max="10" value="7" oninput="document.getElementById('exercicio-rendimento-val').textContent=this.value+'/10'">
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-success" onclick="registrarExercicio()">✓ Registrar Exercício</button>
+      </div>
+
+      <div class="card">
+        <h3>😴 Registrar Sono</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Horas Dormidas</label>
+            <input type="number" id="sono-horas" min="0" max="24" step="0.1" placeholder="Ex: 7.5">
+          </div>
+          <div class="form-field full">
+            <label>Qualidade <span id="sono-qualidade-val" class="range-value">7/10</span></label>
+            <div class="range-wrapper">
+              <input type="range" id="sono-qualidade" min="1" max="10" value="7" oninput="document.getElementById('sono-qualidade-val').textContent=this.value+'/10'">
+            </div>
+          </div>
+        </div>
+        <button class="btn" style="background:var(--accent-cyan)" onclick="registrarSono()">✓ Registrar Sono</button>
+      </div>
+    </div>
+
+    <div class="summary-grid" id="saude-summary"></div>
+
+    <div class="col-2">
+      <div class="card">
+        <h3>📋 Atividades Físicas — Hoje</h3>
+        <div id="exercicios-hoje" class="session-list"></div>
+      </div>
+      <div class="card">
+        <h3>😴 Histórico de Sono — Últimos 7 Dias</h3>
+        <div id="sono-historico" class="session-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ESPIRITUAL ============ -->
+  <div class="tab-content" id="tab-espiritual">
+    <div class="col-2">
+      <div class="card">
+        <h3>🙏 Registrar Devocional</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Tipo</label>
+            <select id="devocional-tipo">
+              <option value="leitura-biblica">Leitura Bíblica</option>
+              <option value="oracao">Oração</option>
+              <option value="meditacao">Meditação</option>
+              <option value="louvor">Louvor</option>
+              <option value="estudo-biblico">Estudo Bíblico</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Duração (min)</label>
+            <input type="number" id="devocional-duracao" min="1" max="240" placeholder="Ex: 20">
+          </div>
+          <div class="form-field full">
+            <label>Passagem / Descrição</label>
+            <input type="text" id="devocional-descricao" placeholder="Ex: Salmo 23, Romanos 8:28">
+          </div>
+        </div>
+        <button class="btn btn-purple" onclick="registrarDevocional()">✓ Registrar Devocional</button>
+      </div>
+
+      <div class="card">
+        <h3>✍️ Reflexão Pessoal</h3>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>Tópico (opcional)</label>
+            <select id="reflexao-topico">
+              <option value="">— Selecione (opcional) —</option>
+              <option value="fe">Fé</option>
+              <option value="proposito">Propósito</option>
+              <option value="gratidao">Gratidão</option>
+              <option value="desafios">Desafios</option>
+              <option value="crescimento">Crescimento</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label>Texto (mín. 20 caracteres)</label>
+            <textarea id="reflexao-texto" placeholder="Escreva sua reflexão, oração ou pensamento..."></textarea>
+          </div>
+        </div>
+        <button class="btn btn-purple" onclick="registrarReflexao()">✓ Guardar Reflexão</button>
+      </div>
+    </div>
+
+    <div class="summary-grid" id="espiritual-summary"></div>
+
+    <div class="col-2">
+      <div class="card">
+        <h3>📋 Devocionais — Hoje</h3>
+        <div id="devocionais-hoje" class="session-list"></div>
+      </div>
+      <div class="card">
+        <h3>📖 Reflexões Recentes</h3>
+        <div id="reflexoes-recentes" class="session-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PESSOAL ============ -->
+  <div class="tab-content" id="tab-pessoal">
+    <div class="col-2">
+      <div class="card">
+        <h3>🌱 Desenvolvimento Pessoal</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Tipo</label>
+            <select id="pessoal-tipo">
+              <option value="leitura">Leitura não-acadêmica</option>
+              <option value="claude">Aprendizado com Claude</option>
+              <option value="curso">Curso Online</option>
+              <option value="podcast">Podcast</option>
+              <option value="mentoria">Mentoria</option>
+              <option value="reflexao">Reflexão Pessoal</option>
+              <option value="planejamento">Planejamento</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Duração (min)</label>
+            <input type="number" id="pessoal-duracao" min="1" max="240" placeholder="Ex: 30">
+          </div>
+          <div class="form-field full">
+            <label>Descrição</label>
+            <input type="text" id="pessoal-descricao" placeholder="Ex: Capítulo 4 — Hábitos Atômicos">
+          </div>
+        </div>
+        <button class="btn btn-pink" onclick="registrarPessoal()">✓ Registrar</button>
+      </div>
+
+      <div class="card">
+        <h3>💗 Vida Amorosa — Momento Significativo</h3>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>Tipo</label>
+            <select id="amor-tipo">
+              <option value="qualidade">Tempo de Qualidade</option>
+              <option value="comunicacao">Comunicação</option>
+              <option value="gesto">Gesto de Amor</option>
+              <option value="planejamento">Planejamento Conjunto</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label>Descrição do momento</label>
+            <textarea id="amor-descricao" placeholder="Descreva o momento — qualidade > quantidade"></textarea>
+          </div>
+        </div>
+        <button class="btn btn-pink" onclick="registrarAmor()">✓ Registrar Momento</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>👥 Vida Social</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Tipo de Interação</label>
+          <select id="social-tipo">
+            <option value="conversa-profunda">Conversa profunda</option>
+            <option value="encontro-amigo">Encontro com amigo</option>
+            <option value="chamada-familia">Chamada com família</option>
+            <option value="evento-social">Evento social</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label>Descrição</label>
+          <input type="text" id="social-descricao" placeholder="Com quem, sobre o quê...">
+        </div>
+      </div>
+      <button class="btn" style="background:var(--accent-cyan)" onclick="registrarSocial()">+ Registrar Interação</button>
+    </div>
+
+    <div class="summary-grid" id="pessoal-summary"></div>
+
+    <div class="col-2">
+      <div class="card">
+        <h3>📋 Desenvolvimento — Hoje</h3>
+        <div id="pessoal-hoje" class="session-list"></div>
+      </div>
+      <div class="card">
+        <h3>💗 Momentos & Conexões</h3>
+        <div id="amor-social-recentes" class="session-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ INTEGRAÇÃO ============ -->
+  <div class="tab-content" id="tab-integracao">
+
+    <div class="card" id="sync-card">
+      <h3>🌐 Sincronização Google Drive</h3>
+
+      <div id="sync-status-box" style="background:var(--bg-tertiary);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div id="sync-status-icon" style="font-size:28px">⚪</div>
+        <div style="flex:1;min-width:200px">
+          <div id="sync-status-title" style="font-size:14px;font-weight:700">Não configurado</div>
+          <div id="sync-status-detail" class="small text-secondary">Configure o Client ID OAuth abaixo para começar</div>
+        </div>
+        <div id="sync-actions-box" class="row">
+          <button class="btn btn-success" id="btn-connect" onclick="connectGoogleDrive()" style="display:none">🔗 Conectar Google</button>
+          <button class="btn" id="btn-sync-now" onclick="forceSyncNow()" style="display:none">🔄 Sincronizar Agora</button>
+          <button class="btn btn-secondary" id="btn-disconnect" onclick="disconnectGoogleDrive()" style="display:none">Desconectar</button>
+        </div>
+      </div>
+
+      <details id="sync-config-section" style="background:var(--bg-tertiary);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px">
+        <summary style="cursor:pointer;font-weight:600;font-size:14px;padding:4px 0">
+          ⚙️ Configuração do Client ID OAuth (apenas uma vez por dispositivo)
+        </summary>
+        <div style="margin-top:14px">
+          <p class="small text-secondary mb-12">
+            Cole abaixo o Client ID que você obteve no Google Cloud Console. Veja o tutorial detalhado mais abaixo se for sua primeira vez.
+          </p>
+          <div class="form-grid">
+            <div class="form-field full">
+              <label>Google OAuth Client ID</label>
+              <input type="text" id="client-id-input" placeholder="123456789-abcdefghij.apps.googleusercontent.com">
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="salvarClientId()">💾 Salvar Client ID</button>
+            <button class="btn btn-secondary btn-sm" onclick="limparClientId()">Limpar</button>
+          </div>
+          <div class="small text-secondary mt-12" id="client-id-status"></div>
+        </div>
+      </details>
+
+      <details style="background:var(--bg-tertiary);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px">
+        <summary style="cursor:pointer;font-weight:600;font-size:14px;padding:4px 0">
+          📖 Tutorial passo a passo — Como obter o Client ID
+        </summary>
+        <div style="margin-top:14px;line-height:1.7;font-size:13px">
+
+          <div class="alert alert-warning">
+            <span>⚠️</span>
+            <div>
+              <strong>Pré-requisito:</strong> este dashboard precisa estar hospedado em uma URL pública (não pode rodar de <code>file://</code> no computador).
+              A forma mais simples é usar o <strong>Netlify Drop</strong> grátis.
+            </div>
+          </div>
+
+          <h4 style="margin-top:18px">PASSO 1 — Hospedar o dashboard (Netlify Drop, 2 min)</h4>
+          <ol style="padding-left:20px">
+            <li>Acesse <a href="https://app.netlify.com/drop" target="_blank" style="color:var(--accent-blue)">https://app.netlify.com/drop</a></li>
+            <li>Arraste o arquivo <code>dashboard-vida-integral.html</code> para a área indicada</li>
+            <li>Renomeie o arquivo no Netlify para <code>index.html</code> (ou faça upload de uma pasta contendo só esse arquivo nomeado <code>index.html</code>)</li>
+            <li>Anote a URL gerada (algo como <code>https://meu-painel-abc123.netlify.app</code>)</li>
+            <li>Acesse essa URL pelo navegador e confira se o dashboard carrega</li>
+          </ol>
+
+          <h4 style="margin-top:18px">PASSO 2 — Criar projeto no Google Cloud</h4>
+          <ol style="padding-left:20px">
+            <li>Acesse <a href="https://console.cloud.google.com/" target="_blank" style="color:var(--accent-blue)">https://console.cloud.google.com/</a> e faça login</li>
+            <li>No topo, clique no seletor de projeto → "Novo Projeto"</li>
+            <li>Nome do projeto: <code>Dashboard Vida</code> (ou qualquer outro) → "Criar"</li>
+            <li>Aguarde a criação e confirme que o projeto está selecionado no topo</li>
+          </ol>
+
+          <h4 style="margin-top:18px">PASSO 3 — Ativar a Google Drive API</h4>
+          <ol style="padding-left:20px">
+            <li>Menu lateral (☰) → "APIs e serviços" → "Biblioteca"</li>
+            <li>Busque <code>Google Drive API</code></li>
+            <li>Clique no resultado → botão <strong>"Ativar"</strong></li>
+          </ol>
+
+          <h4 style="margin-top:18px">PASSO 4 — Configurar a Tela de Consentimento OAuth</h4>
+          <ol style="padding-left:20px">
+            <li>Menu lateral → "APIs e serviços" → "Tela de consentimento OAuth"</li>
+            <li>Selecione tipo de usuário: <strong>"Externo"</strong> → "Criar"</li>
+            <li>Preencha apenas o obrigatório:
+              <ul>
+                <li>Nome do app: <code>Dashboard Vida</code></li>
+                <li>Email de suporte do usuário: seu email</li>
+                <li>Email do desenvolvedor: seu email</li>
+              </ul>
+            </li>
+            <li>"Salvar e continuar"</li>
+            <li>Em <strong>"Escopos"</strong>: clique "Adicionar ou remover escopos" → busque <code>drive.appdata</code> → marque a opção <code>.../auth/drive.appdata</code> → "Atualizar" → "Salvar e continuar"</li>
+            <li>Em <strong>"Usuários de teste"</strong>: clique "Adicionar usuários" → adicione seu próprio email → "Salvar e continuar"</li>
+            <li>Na última tela, clique "Voltar para o painel"</li>
+          </ol>
+
+          <h4 style="margin-top:18px">PASSO 5 — Criar o Client ID OAuth</h4>
+          <ol style="padding-left:20px">
+            <li>Menu lateral → "APIs e serviços" → <strong>"Credenciais"</strong></li>
+            <li>Clique em "+ Criar credenciais" (topo) → "ID do cliente OAuth"</li>
+            <li>Tipo de aplicativo: <strong>"Aplicativo da Web"</strong></li>
+            <li>Nome: <code>Dashboard Vida Web</code></li>
+            <li>Em <strong>"Origens JavaScript autorizadas"</strong>, clique "Adicionar URI" e cole sua URL do Netlify
+              <ul>
+                <li>Exemplo: <code>https://meu-painel-abc123.netlify.app</code></li>
+                <li><strong>SEM</strong> barra final, SEM caminho extra</li>
+              </ul>
+            </li>
+            <li>Clique <strong>"Criar"</strong></li>
+            <li>Uma janela mostrará o "ID do cliente" — algo como
+              <br><code style="background:var(--bg-primary);padding:2px 6px;border-radius:4px">123456789012-abc...xyz.apps.googleusercontent.com</code>
+            </li>
+            <li><strong>Copie esse Client ID</strong></li>
+          </ol>
+
+          <h4 style="margin-top:18px">PASSO 6 — Configurar no dashboard</h4>
+          <ol style="padding-left:20px">
+            <li>Volte a esta página (já hospedada no Netlify)</li>
+            <li>Expanda "Configuração do Client ID OAuth" acima</li>
+            <li>Cole o Client ID no campo</li>
+            <li>Clique em <strong>"💾 Salvar Client ID"</strong></li>
+            <li>Clique em <strong>"🔗 Conectar Google"</strong></li>
+            <li>Selecione sua conta Google</li>
+            <li><strong>Atenção:</strong> aparecerá um aviso "Google ainda não verificou este app" — isso é normal (estamos em modo de teste). Clique em "Avançado" → "Acessar Dashboard Vida (não verificado)"</li>
+            <li>Marque a permissão de acesso ao Drive e confirme</li>
+            <li>Pronto! Sincronização ativa.</li>
+          </ol>
+
+          <h4 style="margin-top:18px">PASSO 7 — Repetir no celular</h4>
+          <ol style="padding-left:20px">
+            <li>No navegador do celular, acesse <strong>a mesma URL do Netlify</strong></li>
+            <li>Aba "Integração" → cole o <strong>mesmo Client ID</strong></li>
+            <li>"Conectar Google" → mesma conta Google que usou no PC</li>
+            <li>Os dados são puxados automaticamente do Drive ✓</li>
+            <li><strong>Bonus:</strong> menu do navegador → "Adicionar à tela inicial" → vira um ícone tipo app</li>
+          </ol>
+
+          <div class="alert alert-info" style="margin-top:18px">
+            <span>💡</span>
+            <div>
+              <strong>Importante:</strong> Os dados ficam num arquivo invisível dentro do seu próprio Google Drive (escopo <code>appDataFolder</code>).
+              Você é o único dono. Mesmo que apague este dashboard, os dados continuam lá.
+              O Anthropic / Claude NÃO tem acesso aos dados — a comunicação é direta entre seu navegador e o Google.
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3>📅 Google Calendar</h3>
+      <p class="text-secondary mb-12 small">Integração nativa requer configuração de OAuth. Por enquanto, exporte sessões como eventos .ics para importar no seu Google Calendar.</p>
+      <div class="row">
+        <button class="btn" onclick="exportarICS()">📤 Exportar Sessões de Hoje (.ics)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>💾 Backup & Restauração</h3>
+      <p class="text-secondary mb-12 small">Seus dados ficam salvos automaticamente no navegador (localStorage). Faça backup periódico em arquivo .json.</p>
+      <div class="row">
+        <button class="btn btn-success" onclick="fazerBackup()">💾 Fazer Backup (.json)</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('restore-input').click()">📂 Restaurar Backup</button>
+        <input type="file" id="restore-input" accept=".json" style="display:none" onchange="restaurarBackup(event)">
+        <button class="btn btn-danger" onclick="confirmarLimpar()">🗑️ Limpar Todos os Dados</button>
+      </div>
+      <div class="mt-12 small text-secondary" id="backup-status"></div>
+    </div>
+
+    <div class="card">
+      <h3>📊 Estatísticas Globais</h3>
+      <div class="summary-grid" id="stats-globais"></div>
+    </div>
+
+    <div class="card">
+      <h3>📤 Exportar Dados</h3>
+      <div class="row">
+        <button class="btn" onclick="exportarCSV('estudos')">📊 Exportar Estudos (CSV)</button>
+        <button class="btn" onclick="exportarCSV('trabalho')">💼 Exportar Tarefas (CSV)</button>
+        <button class="btn" onclick="exportarCSV('saude')">💪 Exportar Saúde (CSV)</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Google Identity Services (OAuth) -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<script>
+/* =========================================================================
+   DASHBOARD INTEGRAL DA VIDA — JavaScript
+   ========================================================================= */
+
+const STORAGE_KEY = 'dashboardVidaIntegral_v1';
+
+const DISCIPLINAS = {
+  'RETRI':  { name: 'Direito Tributário',           critica: true,  metaSemanal: 9 },
+  'LTE':    { name: 'Lei Tributária Estadual',      critica: true,  metaSemanal: 7 },
+  'CTBGA':  { name: 'Contabilidade Geral & Pública', critica: true, metaSemanal: 7 },
+  'PORT':   { name: 'Português',                     critica: false, metaSemanal: 4.5 },
+  'MATFI':  { name: 'Matemática Financeira',         critica: false, metaSemanal: 5.5 },
+  'RLOG':   { name: 'Raciocínio Lógico',             critica: false, metaSemanal: 3.5 },
+  'ADPU':   { name: 'Administração Pública',         critica: false, metaSemanal: 4.5 },
+  'ECOFP':  { name: 'Economia & Fin. Públicas',      critica: false, metaSemanal: 6.5 },
+  'DCON':   { name: 'Direito Constitucional',        critica: false, metaSemanal: 4.5 },
+  'DADM':   { name: 'Direito Administrativo',        critica: false, metaSemanal: 5.5 },
+  'DCIV':   { name: 'Direito Civil',                 critica: false, metaSemanal: 3.5 },
+  'DPEN':   { name: 'Direito Penal',                 critica: false, metaSemanal: 3.5 },
+  'CUST':   { name: 'Contabilidade de Custos',       critica: false, metaSemanal: 2 },
+  'AUD':    { name: 'Auditoria',                     critica: false, metaSemanal: 2 },
+  'AFO':    { name: 'Auditoria Finanças Públicas',   critica: false, metaSemanal: 2 },
+  'TINFO':  { name: 'Técnicas de Informação',        critica: false, metaSemanal: 2 }
+};
+
+const TIPOS_ESTUDO = {
+  'videoaula': 'Videoaula',
+  'questoes': 'Questões',
+  'leitura': 'Leitura',
+  'revisao': 'Revisão',
+  'simulado': 'Simulado',
+  'resumo': 'Resumo / Mapa Mental'
+};
+
+const PRIORIDADES = {
+  'critica': 'Crítica',
+  'alta': 'Alta',
+  'media': 'Média',
+  'baixa': 'Baixa'
+};
+
+/* ===== STATE ===== */
+let state = {
+  estudos: [],
+  trabalho: { tarefas: [] },
+  saude: { atividades: [], sonos: [] },
+  espiritual: { devocionais: [], reflexoes: [] },
+  pessoal: { atividades: [], amor: [] },
+  social: { interacoes: [] },
+  agenda: { compromissos: [] }
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Merge with defaults
+      state = {
+        estudos: parsed.estudos || [],
+        trabalho: { tarefas: (parsed.trabalho && parsed.trabalho.tarefas) || [] },
+        saude: {
+          atividades: (parsed.saude && parsed.saude.atividades) || [],
+          sonos: (parsed.saude && parsed.saude.sonos) || (parsed.saude && parsed.saude.sono ? [parsed.saude.sono] : [])
+        },
+        espiritual: {
+          devocionais: (parsed.espiritual && parsed.espiritual.devocionais) || [],
+          reflexoes: (parsed.espiritual && parsed.espiritual.reflexoes) || []
+        },
+        pessoal: {
+          atividades: (parsed.pessoal && parsed.pessoal.atividades) || [],
+          amor: (parsed.pessoal && parsed.pessoal.amor) || []
+        },
+        social: { interacoes: (parsed.social && parsed.social.interacoes) || [] },
+        agenda: { compromissos: (parsed.agenda && parsed.agenda.compromissos) || [] }
+      };
+    }
+  } catch (e) {
+    console.error('Erro ao carregar:', e);
+    showToast('Erro ao carregar dados salvos', 'error');
+  }
+}
+
+function saveStateLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error('Erro ao salvar:', e);
+    showToast('Erro ao salvar — armazenamento cheio?', 'error');
+  }
+}
+
+function saveState() {
+  saveStateLocal();
+  // Aciona sync no Drive (debounced)
+  if (typeof scheduleSyncPush === 'function') {
+    scheduleSyncPush();
+  }
+}
+
+/* ===== UTIL ===== */
+function todayISO() {
+  const d = new Date();
+  const tz = d.getTimezoneOffset() * 60000;
+  return new Date(d - tz).toISOString().split('T')[0];
+}
+
+function isToday(timestamp) {
+  if (!timestamp) return false;
+  return timestamp.startsWith(todayISO());
+}
+
+function isLastNDays(timestamp, n) {
+  if (!timestamp) return false;
+  const date = new Date(timestamp);
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - n);
+  cutoff.setHours(0,0,0,0);
+  return date >= cutoff;
+}
+
+function formatTime(timestamp) {
+  if (!timestamp) return '—';
+  const d = new Date(timestamp);
+  return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatDate(timestamp) {
+  if (!timestamp) return '—';
+  const d = new Date(timestamp);
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+}
+
+function formatDateTime(timestamp) {
+  return formatDate(timestamp) + ' ' + formatTime(timestamp);
+}
+
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function showToast(msg, type='success') {
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.3s';
+    setTimeout(() => toast.remove(), 300);
+  }, 2200);
+}
+
+function uid() { return Date.now() + Math.floor(Math.random() * 1000); }
+
+/* ===== METRICS ===== */
+function computeMetrics() {
+  const estudosHoje = state.estudos.filter(e => isToday(e.timestamp));
+  const estudoMin = estudosHoje.reduce((s,e) => s + (e.duracao || 0), 0);
+  const estudoH = estudoMin / 60;
+
+  const tarefasConcluidasHoje = state.trabalho.tarefas.filter(t =>
+    t.concluida && isToday(t.timestampConclusao || '')
+  ).length;
+  const tarefasPendentes = state.trabalho.tarefas.filter(t => !t.concluida).length;
+  const totalTarefas = state.trabalho.tarefas.length;
+  const taxaConclusao = totalTarefas > 0
+    ? Math.round((state.trabalho.tarefas.filter(t => t.concluida).length / totalTarefas) * 100)
+    : 0;
+
+  const exerciciosHoje = state.saude.atividades.filter(a => isToday(a.timestamp));
+  const exercicioMin = exerciciosHoje.reduce((s,a) => s + (a.duracao || 0), 0);
+
+  const sonoHoje = state.saude.sonos.filter(s => isToday(s.timestamp)).slice(-1)[0];
+  const sonoH = sonoHoje ? sonoHoje.horas : 0;
+  const sonoQual = sonoHoje ? sonoHoje.qualidade : 0;
+
+  const devocionaisHoje = state.espiritual.devocionais.filter(d => isToday(d.timestamp));
+  const devocionalMin = devocionaisHoje.reduce((s,d) => s + (d.duracao || 0), 0);
+  const reflexoesHoje = state.espiritual.reflexoes.filter(r => isToday(r.timestamp));
+  const reflexoesSemana = state.espiritual.reflexoes.filter(r => isLastNDays(r.timestamp, 7));
+
+  const pessoalHoje = state.pessoal.atividades.filter(a => isToday(a.timestamp));
+  const pessoalMin = pessoalHoje.reduce((s,a) => s + (a.duracao || 0), 0);
+  const amorSemana = state.pessoal.amor.filter(a => isLastNDays(a.timestamp, 7));
+
+  const socialHoje = state.social.interacoes.filter(i => isToday(i.timestamp));
+  const socialSemana = state.social.interacoes.filter(i => isLastNDays(i.timestamp, 7));
+
+  // Score components
+  const estudoPct = Math.min((estudoH / 8) * 100, 100);
+  const trabalhoPct = Math.min((tarefasConcluidasHoje / 5) * 100, 100);
+  const saudePct = Math.min((exercicioMin / 60) * 100, 100);
+  const espiritualPct = Math.min((devocionalMin / 30) * 100, 100);
+
+  const score = Math.round((estudoPct + trabalhoPct + saudePct + espiritualPct) / 4);
+
+  // Areas active (cultivated today)
+  const areasAtivas = [
+    estudoH > 0,
+    tarefasConcluidasHoje > 0,
+    exercicioMin > 0,
+    sonoH > 0,
+    devocionalMin > 0 || reflexoesHoje.length > 0,
+    pessoalMin > 0,
+    amorSemana.length > 0,
+    socialSemana.length > 0
+  ].filter(Boolean).length;
+
+  const totalProdutivoMin = estudoMin + exercicioMin + devocionalMin + pessoalMin;
+
+  return {
+    estudoMin, estudoH, estudoPct, estudosHoje,
+    tarefasConcluidasHoje, tarefasPendentes, totalTarefas, taxaConclusao, trabalhoPct,
+    exercicioMin, exerciciosHoje, saudePct,
+    sonoH, sonoQual, sonoHoje,
+    devocionalMin, devocionaisHoje, espiritualPct, reflexoesHoje, reflexoesSemana,
+    pessoalMin, pessoalHoje, amorSemana,
+    socialHoje, socialSemana,
+    score, areasAtivas,
+    totalProdutivoH: totalProdutivoMin / 60,
+    pessoalPct: Math.min((pessoalMin / 30) * 100, 100),
+    sonoPct: Math.min((sonoH / 8) * 100, 100),
+    socialPct: Math.min((socialSemana.length / 8) * 100, 100)
+  };
+}
+
+/* ===== HEADER ===== */
+function renderHeader() {
+  const m = computeMetrics();
+  let stars = '';
+  if (m.score >= 90) stars = ' ⭐⭐⭐';
+  else if (m.score >= 75) stars = ' ⭐⭐';
+  else if (m.score >= 60) stars = ' ⭐';
+
+  document.getElementById('score-display').textContent = `${m.score}/100${stars}`;
+  document.getElementById('total-produtivo').textContent = m.totalProdutivoH.toFixed(1) + 'h';
+  document.getElementById('areas-ativas').textContent = `${m.areasAtivas}/8`;
+
+  const today = new Date();
+  const formatter = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'short', day: '2-digit', month: 'short'
+  });
+  document.getElementById('data-hoje').textContent = formatter.format(today);
+}
+
+/* ===== CIRCLE PROGRESS ===== */
+function circleProgress(pct, color, size = 60) {
+  const r = (size - 10) / 2;
+  const c = 2 * Math.PI * r;
+  const offset = c - (Math.min(pct, 100) / 100) * c;
+  return `
+    <div class="circle-progress" style="width:${size}px;height:${size}px">
+      <svg width="${size}" height="${size}">
+        <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#334155" stroke-width="5" fill="none"/>
+        <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="${color}" stroke-width="5" fill="none"
+          stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" stroke-linecap="round"/>
+      </svg>
+      <div class="pct">${Math.round(pct)}%</div>
+    </div>
+  `;
+}
+
+/* ===== OVERVIEW RENDER ===== */
+function renderOverview() {
+  const m = computeMetrics();
+  const cards = [
+    { icon: '📚', name: 'Estudos',     value: m.estudoH.toFixed(1)+'h',         target: 'Meta: 8h/dia',     pct: m.estudoPct,     color: '#3B82F6', tab: 'estudos' },
+    { icon: '💼', name: 'Trabalho',    value: m.tarefasConcluidasHoje,           target: 'Meta: 5 tarefas',  pct: m.trabalhoPct,   color: '#F97316', tab: 'trabalho' },
+    { icon: '💪', name: 'Saúde',       value: m.exercicioMin+'m',                target: 'Meta: 60min',      pct: m.saudePct,      color: '#10B981', tab: 'saude' },
+    { icon: '🙏', name: 'Espiritual',  value: m.devocionalMin+'m',               target: 'Meta: 30min',      pct: m.espiritualPct, color: '#8B5CF6', tab: 'espiritual' },
+    { icon: '🌱', name: 'Pessoal',     value: m.pessoalMin+'m',                  target: 'Meta: 30min',      pct: m.pessoalPct,    color: '#EC4899', tab: 'pessoal' },
+    { icon: '😴', name: 'Sono',        value: m.sonoH.toFixed(1)+'h',            target: 'Meta: 8h',         pct: m.sonoPct,       color: '#06B6D4', tab: 'saude' },
+    { icon: '👥', name: 'Social',      value: m.socialSemana.length,             target: 'Semana: 8+',       pct: m.socialPct,     color: '#06B6D4', tab: 'pessoal' },
+    { icon: '🎯', name: 'Score Geral', value: m.score+'/100',                    target: 'Composto 4 pilares', pct: m.score,       color: '#3B82F6', tab: 'overview' }
+  ];
+
+  const html = cards.map(c => `
+    <div class="dimension-card" style="border-left-color:${c.color}" onclick="switchTab('${c.tab}')">
+      <div class="dimension-header">
+        <div>
+          <div class="dimension-title">${c.icon} ${c.name}</div>
+        </div>
+        ${circleProgress(c.pct, c.color, 56)}
+      </div>
+      <div class="dimension-value" style="color:${c.color}">${c.value}</div>
+      <div class="dimension-target">${c.target}</div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${Math.min(c.pct,100)}%; background:${c.color}"></div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('overview-cards').innerHTML = html;
+
+  renderAlerts();
+  renderDistributionChart();
+  renderWeeklyChart();
+}
+
+/* ===== ALERTS ===== */
+function renderAlerts() {
+  const m = computeMetrics();
+  const now = new Date();
+  const hour = now.getHours();
+  const alerts = [];
+
+  // Critical
+  if (hour >= 21 && m.exercicioMin === 0) {
+    alerts.push({ type: 'critical', msg: '❌ Zero atividades físicas até as 21h — considere uma caminhada' });
+  }
+  if (hour >= 21 && m.devocionalMin === 0 && m.reflexoesHoje.length === 0) {
+    alerts.push({ type: 'critical', msg: '❌ Zero atividades espirituais até as 21h' });
+  }
+  if (m.sonoH > 0 && m.sonoH < 5) {
+    alerts.push({ type: 'critical', msg: '❌ Sono crítico (' + m.sonoH.toFixed(1) + 'h) — recupere o descanso' });
+  }
+  const tarefasCriticasPend = state.trabalho.tarefas.filter(t => !t.concluida && t.prioridade === 'critica').length;
+  if (tarefasCriticasPend > 0) {
+    alerts.push({ type: 'critical', msg: `❌ ${tarefasCriticasPend} tarefa(s) CRÍTICA(s) pendente(s)` });
+  }
+
+  // Warnings
+  if (m.estudoH < 8 && m.estudoH > 0) {
+    alerts.push({ type: 'warning', msg: `⚠️ Faltam ${(8 - m.estudoH).toFixed(1)}h para meta diária de estudo` });
+  }
+  if (m.estudoH === 0 && hour > 8) {
+    alerts.push({ type: 'warning', msg: '⚠️ Nenhuma sessão de estudo registrada hoje' });
+  }
+  if (m.tarefasConcluidasHoje < 5 && m.tarefasConcluidasHoje > 0) {
+    alerts.push({ type: 'warning', msg: `⚠️ Faltam ${5 - m.tarefasConcluidasHoje} tarefa(s) para meta diária` });
+  }
+  if (m.exercicioMin > 0 && m.exercicioMin < 60) {
+    alerts.push({ type: 'warning', msg: `⚠️ Faltam ${60 - m.exercicioMin}min para meta de exercício` });
+  }
+  if (m.sonoH > 0 && m.sonoH < 7) {
+    alerts.push({ type: 'warning', msg: `⚠️ Sono abaixo do ideal (${m.sonoH.toFixed(1)}h) — alvo: 8h` });
+  }
+  if (m.sonoQual > 0 && m.sonoQual < 6) {
+    alerts.push({ type: 'warning', msg: `⚠️ Qualidade do sono baixa (${m.sonoQual}/10)` });
+  }
+
+  // Success
+  if (m.score >= 90) {
+    alerts.push({ type: 'success', msg: '✓ Dia EXCEPCIONAL — score acima de 90! ⭐⭐⭐' });
+  } else if (m.score >= 75) {
+    alerts.push({ type: 'success', msg: '✓ Dia produtivo — score acima de 75 ⭐⭐' });
+  }
+  if (m.estudoH >= 8) {
+    alerts.push({ type: 'success', msg: '✓ Meta diária de estudo (8h) ATINGIDA!' });
+  }
+  if (m.exercicioMin >= 60 && m.sonoH >= 8) {
+    alerts.push({ type: 'success', msg: '✓ Saúde excelente: exercício + sono no alvo' });
+  }
+
+  // Info
+  if (alerts.length === 0) {
+    alerts.push({ type: 'info', msg: 'ℹ️ Comece registrando uma sessão de estudo ou tarefa para acompanhar seu dia' });
+  }
+
+  document.getElementById('alerts-container').innerHTML = alerts.map(a =>
+    `<div class="alert alert-${a.type}">${escapeHtml(a.msg)}</div>`
+  ).join('');
+}
+
+/* ===== DISTRIBUTION CHART (Donut) ===== */
+function renderDistributionChart() {
+  const m = computeMetrics();
+  const data = [
+    { label: 'Estudos',    value: m.estudoMin,     color: '#3B82F6' },
+    { label: 'Exercício',  value: m.exercicioMin,  color: '#10B981' },
+    { label: 'Devocional', value: m.devocionalMin, color: '#8B5CF6' },
+    { label: 'Pessoal',    value: m.pessoalMin,    color: '#EC4899' }
+  ];
+  const total = data.reduce((s,d) => s + d.value, 0);
+
+  if (total === 0) {
+    document.getElementById('distribution-chart').innerHTML =
+      '<div class="empty-state"><div class="icon">📊</div>Sem dados hoje. Registre atividades para visualizar a distribuição.</div>';
+    return;
+  }
+
+  const size = 180;
+  const cx = size / 2, cy = size / 2;
+  const r = 70, ir = 45;
+  let cumAngle = -Math.PI / 2;
+
+  let paths = '';
+  data.forEach(d => {
+    if (d.value === 0) return;
+    const angle = (d.value / total) * Math.PI * 2;
+    const a1 = cumAngle, a2 = cumAngle + angle;
+    const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+    const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+    const xi1 = cx + ir * Math.cos(a1), yi1 = cy + ir * Math.sin(a1);
+    const xi2 = cx + ir * Math.cos(a2), yi2 = cy + ir * Math.sin(a2);
+    const large = angle > Math.PI ? 1 : 0;
+    paths += `<path d="M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} L ${xi2} ${yi2} A ${ir} ${ir} 0 ${large} 0 ${xi1} ${yi1} Z"
+      fill="${d.color}" stroke="#1e293b" stroke-width="2"/>`;
+    cumAngle = a2;
+  });
+
+  const legend = data.map(d => {
+    const pct = total > 0 ? Math.round((d.value / total) * 100) : 0;
+    return `<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px">
+      <span style="width:10px;height:10px;background:${d.color};border-radius:2px"></span>
+      <span style="flex:1">${d.label}</span>
+      <span class="text-secondary">${(d.value/60).toFixed(1)}h · ${pct}%</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('distribution-chart').innerHTML = `
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center">
+      <svg width="${size}" height="${size}">
+        ${paths}
+        <text x="${cx}" y="${cy - 5}" text-anchor="middle" fill="#e2e8f0" font-size="20" font-weight="700">${(total/60).toFixed(1)}h</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#94a3b8" font-size="11">total</text>
+      </svg>
+      <div style="flex:1;min-width:140px">${legend}</div>
+    </div>
+  `;
+}
+
+/* ===== WEEKLY CHART (Radar/Bars by day) ===== */
+function renderWeeklyChart() {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    d.setHours(0,0,0,0);
+    const iso = d.toISOString().split('T')[0];
+    days.push({ date: d, iso, label: d.toLocaleDateString('pt-BR', { weekday: 'short' }).slice(0,3) });
+  }
+
+  const data = days.map(day => {
+    const estudoMin = state.estudos.filter(e => e.timestamp && e.timestamp.startsWith(day.iso))
+      .reduce((s,e) => s + (e.duracao||0), 0);
+    const exercicioMin = state.saude.atividades.filter(a => a.timestamp && a.timestamp.startsWith(day.iso))
+      .reduce((s,a) => s + (a.duracao||0), 0);
+    const devocionalMin = state.espiritual.devocionais.filter(d => d.timestamp && d.timestamp.startsWith(day.iso))
+      .reduce((s,d) => s + (d.duracao||0), 0);
+    return {
+      label: day.label,
+      estudo: estudoMin / 60,
+      exercicio: exercicioMin,
+      devocional: devocionalMin
+    };
+  });
+
+  const W = 540, H = 200, padL = 40, padR = 10, padT = 16, padB = 30;
+  const chartW = W - padL - padR, chartH = H - padT - padB;
+  const maxVal = Math.max(8, ...data.map(d => d.estudo)); // hours
+  const barW = chartW / (data.length * 4); // groups of 3 + spacing
+
+  let gridLines = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (i * chartH / 4);
+    const val = (maxVal * (4 - i) / 4).toFixed(1);
+    gridLines += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#334155" stroke-width="1" stroke-dasharray="2,3"/>`;
+    gridLines += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#94a3b8" font-size="10">${val}h</text>`;
+  }
+
+  let bars = '';
+  let labels = '';
+  data.forEach((d, i) => {
+    const groupX = padL + (i + 0.5) * (chartW / data.length);
+    const ehBar = (d.estudo / maxVal) * chartH;
+    const exBar = ((d.exercicio / 60) / maxVal) * chartH; // normalize to hours
+    const dvBar = ((d.devocional / 60) / maxVal) * chartH;
+
+    const w = barW * 0.9;
+    bars += `<rect x="${groupX - w*1.5}" y="${padT + chartH - ehBar}" width="${w}" height="${ehBar}" fill="#3B82F6" rx="2"/>`;
+    bars += `<rect x="${groupX - w*0.45}" y="${padT + chartH - exBar}" width="${w}" height="${exBar}" fill="#10B981" rx="2"/>`;
+    bars += `<rect x="${groupX + w*0.6}" y="${padT + chartH - dvBar}" width="${w}" height="${dvBar}" fill="#8B5CF6" rx="2"/>`;
+    labels += `<text x="${groupX}" y="${H - padB + 16}" text-anchor="middle" fill="#94a3b8" font-size="11">${d.label}</text>`;
+  });
+
+  document.getElementById('weekly-chart').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="chart-svg">
+      ${gridLines}
+      ${bars}
+      ${labels}
+    </svg>
+    <div style="display:flex;gap:12px;justify-content:center;font-size:11px;flex-wrap:wrap;margin-top:8px">
+      <span><span style="display:inline-block;width:10px;height:10px;background:#3B82F6;border-radius:2px;margin-right:4px"></span>Estudos</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#10B981;border-radius:2px;margin-right:4px"></span>Exercício</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#8B5CF6;border-radius:2px;margin-right:4px"></span>Devocional</span>
+    </div>
+  `;
+}
+
+/* ===== ESTUDOS ===== */
+function populateEstudoSelect() {
+  const sel = document.getElementById('estudo-disciplina');
+  sel.innerHTML = '<option value="">— Selecione disciplina —</option>' +
+    Object.entries(DISCIPLINAS).map(([code, d]) =>
+      `<option value="${code}">${code} — ${d.name}${d.critica ? ' ⭐⭐⭐' : ''}</option>`
+    ).join('');
+}
+
+function registrarEstudo() {
+  const disciplina = document.getElementById('estudo-disciplina').value;
+  const duracao = parseInt(document.getElementById('estudo-duracao').value);
+  const tipo = document.getElementById('estudo-tipo').value;
+  const plataforma = document.getElementById('estudo-plataforma').value.trim();
+  const descricao = document.getElementById('estudo-descricao').value.trim();
+
+  if (!disciplina) return showToast('Selecione uma disciplina', 'error');
+  if (!duracao || duracao <= 0) return showToast('Duração inválida', 'error');
+  if (duracao > 480) return showToast('Máximo 480 min (8h) por sessão', 'error');
+
+  // Check duplicate within 5 min
+  const fiveMinAgo = Date.now() - 5 * 60 * 1000;
+  const dup = state.estudos.find(e =>
+    e.disciplina === disciplina &&
+    e.duracao === duracao &&
+    new Date(e.timestamp).getTime() > fiveMinAgo
+  );
+  if (dup) return showToast('Sessão duplicada detectada (< 5min)', 'warning');
+
+  state.estudos.push({
+    id: uid(),
+    disciplina, duracao, tipo, plataforma, descricao,
+    timestamp: new Date().toISOString()
+  });
+  saveState();
+
+  // Clear form
+  document.getElementById('estudo-duracao').value = '';
+  document.getElementById('estudo-descricao').value = '';
+  document.getElementById('estudo-plataforma').value = '';
+
+  showToast(`✓ ${disciplina}: ${duracao}min registrados`);
+  renderAll();
+}
+
+function removerEstudo(id) {
+  if (!confirm('Remover esta sessão de estudo?')) return;
+  state.estudos = state.estudos.filter(e => e.id !== id);
+  saveState();
+  showToast('Sessão removida', 'info');
+  renderAll();
+}
+
+function renderEstudos() {
+  const m = computeMetrics();
+
+  // Summary
+  document.getElementById('estudo-summary').innerHTML = `
+    <div class="summary-stat">
+      <div class="label">Hoje</div>
+      <div class="value text-blue">${m.estudoH.toFixed(1)}h</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Meta Diária</div>
+      <div class="value">8h</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Progresso</div>
+      <div class="value ${m.estudoPct >= 100 ? 'text-success' : m.estudoPct < 50 ? 'text-warning' : ''}">${Math.round(m.estudoPct)}%</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Sessões Hoje</div>
+      <div class="value">${m.estudosHoje.length}</div>
+    </div>
+  `;
+
+  // Sessions today
+  const sessoes = m.estudosHoje.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+  const sessHTML = sessoes.length === 0
+    ? '<div class="empty-state"><div class="icon">📚</div>Nenhuma sessão hoje. Registre acima!</div>'
+    : sessoes.map(s => {
+        const disc = DISCIPLINAS[s.disciplina] || { name: s.disciplina, critica: false };
+        return `
+          <div class="session-item ${disc.critica ? 'priority-critica' : ''}">
+            <div class="session-info">
+              <div class="session-time">${formatTime(s.timestamp)} · ${TIPOS_ESTUDO[s.tipo] || s.tipo}</div>
+              <div class="session-title">${escapeHtml(s.disciplina)} — ${(s.duracao/60).toFixed(1)}h${disc.critica ? ' <span class="badge-critical-disc badge">CRÍTICA</span>' : ''}</div>
+              <div class="session-desc">${escapeHtml(s.descricao || '—')}${s.plataforma ? ' · ' + escapeHtml(s.plataforma) : ''}</div>
+            </div>
+            <div class="session-actions">
+              <button class="btn btn-icon btn-danger" onclick="removerEstudo(${s.id})" title="Remover">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+  document.getElementById('estudo-sessions-hoje').innerHTML = sessHTML;
+
+  // 7-day chart by discipline
+  renderEstudoChart7d();
+
+  // Críticas progress
+  renderCriticasProgress();
+}
+
+function renderEstudoChart7d() {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 6);
+  cutoff.setHours(0,0,0,0);
+
+  const byDisc = {};
+  state.estudos.forEach(e => {
+    if (new Date(e.timestamp) >= cutoff) {
+      byDisc[e.disciplina] = (byDisc[e.disciplina] || 0) + (e.duracao || 0);
+    }
+  });
+
+  const sorted = Object.entries(byDisc)
+    .map(([code, min]) => ({ code, hours: min / 60, critica: DISCIPLINAS[code]?.critica }))
+    .sort((a,b) => b.hours - a.hours)
+    .slice(0, 10);
+
+  if (sorted.length === 0) {
+    document.getElementById('estudo-chart-7d').innerHTML =
+      '<div class="empty-state"><div class="icon">📊</div>Sem dados nos últimos 7 dias</div>';
+    return;
+  }
+
+  const W = 480, padL = 80, padR = 40;
+  const barH = 22, gap = 6;
+  const H = sorted.length * (barH + gap) + 20;
+  const maxH = Math.max(...sorted.map(s => s.hours));
+  const chartW = W - padL - padR;
+
+  let bars = '';
+  sorted.forEach((s, i) => {
+    const y = 10 + i * (barH + gap);
+    const w = (s.hours / maxH) * chartW;
+    const color = s.critica ? '#EF4444' : '#3B82F6';
+    bars += `
+      <text x="${padL - 8}" y="${y + barH/2 + 4}" text-anchor="end" fill="#e2e8f0" font-size="11" font-weight="600">${s.code}</text>
+      <rect x="${padL}" y="${y}" width="${w}" height="${barH}" fill="${color}" rx="3"/>
+      <text x="${padL + w + 6}" y="${y + barH/2 + 4}" fill="#94a3b8" font-size="11">${s.hours.toFixed(1)}h</text>
+    `;
+  });
+
+  document.getElementById('estudo-chart-7d').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="min-width:380px">${bars}</svg>
+  `;
+}
+
+function renderCriticasProgress() {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 6);
+  const criticas = ['RETRI', 'LTE', 'CTBGA'];
+  const html = criticas.map(code => {
+    const d = DISCIPLINAS[code];
+    const min = state.estudos
+      .filter(e => e.disciplina === code && new Date(e.timestamp) >= cutoff)
+      .reduce((s,e) => s + (e.duracao||0), 0);
+    const h = min / 60;
+    const pct = Math.min((h / d.metaSemanal) * 100, 100);
+    return `
+      <div class="mb-12">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px">
+          <strong>${code} — ${d.name}</strong>
+          <span class="${pct >= 100 ? 'text-success' : pct < 50 ? 'text-warning' : ''}">${h.toFixed(1)}h / ${d.metaSemanal}h <small>(${Math.round(pct)}%)</small></span>
+        </div>
+        <div class="progress-bar" style="height:10px">
+          <div class="progress-fill" style="width:${pct}%; background:${pct >= 100 ? '#10B981' : '#EF4444'}"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  const total = criticas.reduce((sum, code) => {
+    return sum + state.estudos
+      .filter(e => e.disciplina === code && new Date(e.timestamp) >= cutoff)
+      .reduce((s,e) => s + (e.duracao||0), 0);
+  }, 0) / 60;
+  document.getElementById('estudo-criticas-progress').innerHTML = html +
+    `<div class="alert alert-info" style="margin-top:12px"><strong>Total Críticas (7 dias):</strong> ${total.toFixed(1)}h / 23h — Representa ~65-70% da prova SEFAZ-CE</div>`;
+}
+
+/* ===== TRABALHO ===== */
+function adicionarTarefa() {
+  const desc = document.getElementById('tarefa-descricao').value.trim();
+  const prio = document.getElementById('tarefa-prioridade').value;
+  if (desc.length < 5) return showToast('Descrição muito curta (mín. 5 caracteres)', 'error');
+
+  state.trabalho.tarefas.push({
+    id: uid(),
+    descricao: desc,
+    prioridade: prio,
+    concluida: false,
+    timestamp: new Date().toISOString(),
+    timestampConclusao: null
+  });
+  saveState();
+  document.getElementById('tarefa-descricao').value = '';
+  showToast('✓ Tarefa adicionada');
+  renderAll();
+}
+
+function toggleTarefa(id) {
+  const t = state.trabalho.tarefas.find(x => x.id === id);
+  if (!t) return;
+  t.concluida = !t.concluida;
+  t.timestampConclusao = t.concluida ? new Date().toISOString() : null;
+  saveState();
+  showToast(t.concluida ? '✓ Tarefa concluída!' : 'Tarefa reaberta', t.concluida ? 'success' : 'info');
+  renderAll();
+}
+
+function removerTarefa(id) {
+  const t = state.trabalho.tarefas.find(x => x.id === id);
+  if (!t) return;
+  if (!t.concluida && t.prioridade === 'critica') {
+    if (!confirm('Esta tarefa é CRÍTICA e está pendente. Remover mesmo assim?')) return;
+  } else {
+    if (!confirm('Remover esta tarefa?')) return;
+  }
+  state.trabalho.tarefas = state.trabalho.tarefas.filter(x => x.id !== id);
+  saveState();
+  showToast('Tarefa removida', 'info');
+  renderAll();
+}
+
+function renderTrabalho() {
+  const m = computeMetrics();
+
+  document.getElementById('trabalho-summary').innerHTML = `
+    <div class="summary-stat">
+      <div class="label">Pendentes</div>
+      <div class="value text-warning">${m.tarefasPendentes}</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Concluídas Hoje</div>
+      <div class="value text-success">${m.tarefasConcluidasHoje}</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Meta Diária</div>
+      <div class="value">5</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Taxa Conclusão</div>
+      <div class="value ${m.taxaConclusao >= 80 ? 'text-success' : m.taxaConclusao < 50 ? 'text-danger' : 'text-warning'}">${m.taxaConclusao}%</div>
+    </div>
+  `;
+
+  const ordemPrio = { 'critica': 0, 'alta': 1, 'media': 2, 'baixa': 3 };
+  const pendentes = state.trabalho.tarefas
+    .filter(t => !t.concluida)
+    .sort((a,b) => (ordemPrio[a.prioridade] - ordemPrio[b.prioridade]) || (new Date(a.timestamp) - new Date(b.timestamp)));
+
+  document.getElementById('tarefas-pendentes').innerHTML = pendentes.length === 0
+    ? '<div class="empty-state"><div class="icon">✨</div>Nenhuma tarefa pendente!</div>'
+    : pendentes.map(t => `
+        <div class="session-item priority-${t.prioridade}">
+          <div class="session-info">
+            <div class="session-time">${formatDate(t.timestamp)} · <span class="badge badge-${t.prioridade}">${PRIORIDADES[t.prioridade]}</span></div>
+            <div class="session-title">${escapeHtml(t.descricao)}</div>
+          </div>
+          <div class="session-actions">
+            <button class="btn btn-icon btn-success" onclick="toggleTarefa(${t.id})" title="Concluir">✓</button>
+            <button class="btn btn-icon btn-danger" onclick="removerTarefa(${t.id})" title="Remover">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+  const concluidas = state.trabalho.tarefas
+    .filter(t => t.concluida && isToday(t.timestampConclusao))
+    .sort((a,b) => new Date(b.timestampConclusao) - new Date(a.timestampConclusao));
+
+  document.getElementById('tarefas-concluidas').innerHTML = concluidas.length === 0
+    ? '<div class="empty-state"><div class="icon">📝</div>Nenhuma tarefa concluída hoje</div>'
+    : concluidas.map(t => `
+        <div class="session-item completed priority-${t.prioridade}">
+          <div class="session-info">
+            <div class="session-time">${formatTime(t.timestampConclusao)} · <span class="badge badge-${t.prioridade}">${PRIORIDADES[t.prioridade]}</span></div>
+            <div class="session-title">✓ ${escapeHtml(t.descricao)}</div>
+          </div>
+          <div class="session-actions">
+            <button class="btn btn-icon btn-secondary" onclick="toggleTarefa(${t.id})" title="Reabrir">↺</button>
+            <button class="btn btn-icon btn-danger" onclick="removerTarefa(${t.id})" title="Remover">✕</button>
+          </div>
+        </div>
+      `).join('');
+}
+
+/* ===== SAÚDE ===== */
+function registrarExercicio() {
+  const tipo = document.getElementById('exercicio-tipo').value;
+  const dur = parseInt(document.getElementById('exercicio-duracao').value);
+  const rend = parseInt(document.getElementById('exercicio-rendimento').value);
+  if (!dur || dur <= 0) return showToast('Duração inválida', 'error');
+  if (dur > 300) return showToast('Máximo 300 min por sessão', 'error');
+
+  state.saude.atividades.push({
+    id: uid(), tipo, duracao: dur, rendimento: rend,
+    timestamp: new Date().toISOString()
+  });
+  saveState();
+  document.getElementById('exercicio-duracao').value = '';
+  showToast(`✓ ${tipo}: ${dur}min · rendimento ${rend}/10`);
+  renderAll();
+}
+
+function registrarSono() {
+  const horas = parseFloat(document.getElementById('sono-horas').value);
+  const qual = parseInt(document.getElementById('sono-qualidade').value);
+  if (isNaN(horas) || horas < 0 || horas > 24) return showToast('Horas de sono inválidas (0-24)', 'error');
+
+  // Replace today's sleep if exists, else add
+  const todayIdx = state.saude.sonos.findIndex(s => isToday(s.timestamp));
+  const novoSono = { id: uid(), horas, qualidade: qual, timestamp: new Date().toISOString() };
+  if (todayIdx >= 0) state.saude.sonos[todayIdx] = novoSono;
+  else state.saude.sonos.push(novoSono);
+
+  saveState();
+  document.getElementById('sono-horas').value = '';
+  showToast(`✓ Sono: ${horas}h · qualidade ${qual}/10`);
+  renderAll();
+}
+
+function removerExercicio(id) {
+  if (!confirm('Remover este exercício?')) return;
+  state.saude.atividades = state.saude.atividades.filter(a => a.id !== id);
+  saveState();
+  renderAll();
+}
+
+function renderSaude() {
+  const m = computeMetrics();
+
+  document.getElementById('saude-summary').innerHTML = `
+    <div class="summary-stat">
+      <div class="label">Exercício Hoje</div>
+      <div class="value text-success">${m.exercicioMin}m</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Meta Exercício</div>
+      <div class="value">60m</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Sono Hoje</div>
+      <div class="value ${m.sonoH >= 7 ? 'text-success' : m.sonoH > 0 ? 'text-warning' : ''}">${m.sonoH > 0 ? m.sonoH.toFixed(1)+'h' : '—'}</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Qualidade</div>
+      <div class="value ${m.sonoQual >= 7 ? 'text-success' : m.sonoQual > 0 ? 'text-warning' : ''}">${m.sonoQual > 0 ? m.sonoQual+'/10' : '—'}</div>
+    </div>
+  `;
+
+  const exs = m.exerciciosHoje.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+  document.getElementById('exercicios-hoje').innerHTML = exs.length === 0
+    ? '<div class="empty-state"><div class="icon">🏃</div>Nenhuma atividade hoje. Mexa-se!</div>'
+    : exs.map(e => `
+        <div class="session-item">
+          <div class="session-info">
+            <div class="session-time">${formatTime(e.timestamp)}</div>
+            <div class="session-title">${escapeHtml(e.tipo)} — ${e.duracao}min</div>
+            <div class="session-desc">Rendimento: ${e.rendimento}/10</div>
+          </div>
+          <div class="session-actions">
+            <button class="btn btn-icon btn-danger" onclick="removerExercicio(${e.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+  const sonos = state.saude.sonos
+    .filter(s => isLastNDays(s.timestamp, 7))
+    .sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+  document.getElementById('sono-historico').innerHTML = sonos.length === 0
+    ? '<div class="empty-state"><div class="icon">😴</div>Sem registros nos últimos 7 dias</div>'
+    : sonos.map(s => `
+        <div class="session-item">
+          <div class="session-info">
+            <div class="session-time">${formatDate(s.timestamp)}</div>
+            <div class="session-title">${s.horas}h dormidas</div>
+            <div class="session-desc">Qualidade: ${s.qualidade}/10 ${s.qualidade >= 8 ? '😴' : s.qualidade >= 6 ? '🌙' : '⚠️'}</div>
+          </div>
+        </div>
+      `).join('');
+}
+
+/* ===== ESPIRITUAL ===== */
+function registrarDevocional() {
+  const tipo = document.getElementById('devocional-tipo').value;
+  const dur = parseInt(document.getElementById('devocional-duracao').value);
+  const desc = document.getElementById('devocional-descricao').value.trim();
+  if (!dur || dur <= 0) return showToast('Duração inválida', 'error');
+  if (!desc) return showToast('Descrição obrigatória', 'error');
+
+  state.espiritual.devocionais.push({
+    id: uid(), tipo, duracao: dur, descricao: desc,
+    timestamp: new Date().toISOString()
+  });
+  saveState();
+  document.getElementById('devocional-duracao').value = '';
+  document.getElementById('devocional-descricao').value = '';
+  showToast(`✓ Devocional registrado: ${dur}min`);
+  renderAll();
+}
+
+function registrarReflexao() {
+  const topico = document.getElementById('reflexao-topico').value;
+  const texto = document.getElementById('reflexao-texto').value.trim();
+  if (texto.length < 20) return showToast('Reflexão muito curta (mín. 20 caracteres)', 'error');
+
+  state.espiritual.reflexoes.push({
+    id: uid(), topico, texto,
+    timestamp: new Date().toISOString()
+  });
+  saveState();
+  document.getElementById('reflexao-texto').value = '';
+  document.getElementById('reflexao-topico').value = '';
+  showToast('✓ Reflexão guardada');
+  renderAll();
+}
+
+function removerDevocional(id) {
+  if (!confirm('Remover este devocional?')) return;
+  state.espiritual.devocionais = state.espiritual.devocionais.filter(d => d.id !== id);
+  saveState();
+  renderAll();
+}
+
+function removerReflexao(id) {
+  if (!confirm('Remover esta reflexão?')) return;
+  state.espiritual.reflexoes = state.espiritual.reflexoes.filter(r => r.id !== id);
+  saveState();
+  renderAll();
+}
+
+function renderEspiritual() {
+  const m = computeMetrics();
+
+  document.getElementById('espiritual-summary').innerHTML = `
+    <div class="summary-stat">
+      <div class="label">Devocional Hoje</div>
+      <div class="value text-purple">${m.devocionalMin}m</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Meta Diária</div>
+      <div class="value">30m</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Reflexões Semana</div>
+      <div class="value ${m.reflexoesSemana.length >= 3 ? 'text-success' : ''}">${m.reflexoesSemana.length}</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Meta Reflexões</div>
+      <div class="value">3-4/sem</div>
+    </div>
+  `;
+
+  const devs = m.devocionaisHoje.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+  document.getElementById('devocionais-hoje').innerHTML = devs.length === 0
+    ? '<div class="empty-state"><div class="icon">🙏</div>Nenhum devocional hoje</div>'
+    : devs.map(d => `
+        <div class="session-item">
+          <div class="session-info">
+            <div class="session-time">${formatTime(d.timestamp)} · ${escapeHtml(d.tipo)}</div>
+            <div class="session-title">${escapeHtml(d.descricao)}</div>
+            <div class="session-desc">${d.duracao} minutos</div>
+          </div>
+          <div class="session-actions">
+            <button class="btn btn-icon btn-danger" onclick="removerDevocional(${d.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+  const refs = state.espiritual.reflexoes
+    .slice()
+    .sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp))
+    .slice(0, 8);
+  document.getElementById('reflexoes-recentes').innerHTML = refs.length === 0
+    ? '<div class="empty-state"><div class="icon">✍️</div>Nenhuma reflexão registrada</div>'
+    : refs.map(r => `
+        <div class="session-item">
+          <div class="session-info">
+            <div class="session-time">${formatDateTime(r.timestamp)}${r.topico ? ' · ' + escapeHtml(r.topico) : ''}</div>
+            <div class="session-desc" style="margin-top:6px;color:var(--text-primary);font-size:13px">${escapeHtml(r.texto.slice(0, 200))}${r.texto.length > 200 ? '...' : ''}</div>
+          </div>
+          <div class="session-actions">
+            <button class="btn btn-icon btn-danger" onclick="removerReflexao(${r.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+}
+
+/* ===== PESSOAL ===== */
+function registrarPessoal() {
+  const tipo = document.getElementById('pessoal-tipo').value;
+  const dur = parseInt(document.getElementById('pessoal-duracao').value);
+  const desc = document.getElementById('pessoal-descricao').value.trim();
+  if (!dur || dur <= 0) return showToast('Duração inválida', 'error');
+
+  state.pessoal.atividades.push({
+    id: uid(), tipo, duracao: dur, descricao: desc,
+    timestamp: new Date().toISOString()
+  });
+  saveState();
+  document.getElementById('pessoal-duracao').value = '';
+  document.getElementById('pessoal-descricao').value = '';
+  showToast(`✓ Atividade pessoal: ${dur}min`);
+  renderAll();
+}
+
+function registrarAmor() {
+  const tipo = document.getElementById('amor-tipo').value;
+  const desc = document.getElementById('amor-descricao').value.trim();
+  if (!desc) return showToast('Descreva o momento', 'error');
+
+  state.pessoal.amor.push({
+    id: uid(), tipo, descricao: desc,
+    timestamp: new Date().toISOString()
+  });
+  saveState();
+  document.getElementById('amor-descricao').value = '';
+  showToast('💗 Momento registrado');
+  renderAll();
+}
+
+function registrarSocial() {
+  const tipo = document.getElementById('social-tipo').value;
+  const desc = document.getElementById('social-descricao').value.trim();
+  if (!desc) return showToast('Descreva a interação', 'error');
+
+  state.social.interacoes.push({
+    id: uid(), tipo, descricao: desc,
+    timestamp: new Date().toISOString()
+  });
+  saveState();
+  document.getElementById('social-descricao').value = '';
+  showToast('👥 Interação registrada');
+  renderAll();
+}
+
+function removerItem(categoria, sub, id) {
+  if (!confirm('Remover este item?')) return;
+  if (sub) state[categoria][sub] = state[categoria][sub].filter(x => x.id !== id);
+  else state[categoria] = state[categoria].filter(x => x.id !== id);
+  saveState();
+  renderAll();
+}
+
+function renderPessoal() {
+  const m = computeMetrics();
+
+  document.getElementById('pessoal-summary').innerHTML = `
+    <div class="summary-stat">
+      <div class="label">Pessoal Hoje</div>
+      <div class="value" style="color:#EC4899">${m.pessoalMin}m</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Meta Diária</div>
+      <div class="value">30m</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Amor Semana</div>
+      <div class="value ${m.amorSemana.length >= 3 ? 'text-success' : ''}">${m.amorSemana.length}</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Social Semana</div>
+      <div class="value ${m.socialSemana.length >= 8 ? 'text-success' : ''}">${m.socialSemana.length}</div>
+    </div>
+  `;
+
+  const pess = m.pessoalHoje.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+  document.getElementById('pessoal-hoje').innerHTML = pess.length === 0
+    ? '<div class="empty-state"><div class="icon">🌱</div>Nenhuma atividade pessoal hoje</div>'
+    : pess.map(p => `
+        <div class="session-item">
+          <div class="session-info">
+            <div class="session-time">${formatTime(p.timestamp)} · ${escapeHtml(p.tipo)}</div>
+            <div class="session-title">${escapeHtml(p.descricao || '—')}</div>
+            <div class="session-desc">${p.duracao} minutos</div>
+          </div>
+          <div class="session-actions">
+            <button class="btn btn-icon btn-danger" onclick="removerItem('pessoal','atividades',${p.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+  // Combine amor + social, recent
+  const combined = [
+    ...state.pessoal.amor.map(x => ({ ...x, _kind: 'amor' })),
+    ...state.social.interacoes.map(x => ({ ...x, _kind: 'social' }))
+  ].filter(x => isLastNDays(x.timestamp, 14))
+   .sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp))
+   .slice(0, 10);
+
+  document.getElementById('amor-social-recentes').innerHTML = combined.length === 0
+    ? '<div class="empty-state"><div class="icon">💗</div>Nenhum momento ou interação recente</div>'
+    : combined.map(x => `
+        <div class="session-item" style="border-left:4px solid ${x._kind === 'amor' ? '#EC4899' : '#06B6D4'}">
+          <div class="session-info">
+            <div class="session-time">${formatDateTime(x.timestamp)} · ${x._kind === 'amor' ? '💗 Amor' : '👥 Social'} · ${escapeHtml(x.tipo)}</div>
+            <div class="session-desc" style="color:var(--text-primary);font-size:13px;margin-top:4px">${escapeHtml(x.descricao)}</div>
+          </div>
+          <div class="session-actions">
+            <button class="btn btn-icon btn-danger" onclick="removerItem('${x._kind === 'amor' ? 'pessoal' : 'social'}','${x._kind === 'amor' ? 'amor' : 'interacoes'}',${x.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+}
+
+/* ===== INTEGRAÇÃO ===== */
+function fazerBackup() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `dashboard-vida-backup-${todayISO()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  document.getElementById('backup-status').textContent = `✓ Backup feito em ${new Date().toLocaleString('pt-BR')}`;
+  showToast('✓ Backup baixado');
+}
+
+function restaurarBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!confirm('Isto substituirá TODOS os dados atuais. Continuar?')) return;
+      state = data;
+      saveState();
+      loadState(); // re-normalize
+      renderAll();
+      showToast('✓ Backup restaurado');
+      document.getElementById('backup-status').textContent = `✓ Restaurado de ${file.name}`;
+    } catch (err) {
+      showToast('Arquivo inválido', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function confirmarLimpar() {
+  if (!confirm('⚠️ Isto apagará TODOS os seus dados. Tem certeza?')) return;
+  if (!confirm('Última chance! Confirma apagar TUDO?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = {
+    estudos: [], trabalho: { tarefas: [] },
+    saude: { atividades: [], sonos: [] },
+    espiritual: { devocionais: [], reflexoes: [] },
+    pessoal: { atividades: [], amor: [] },
+    social: { interacoes: [] }
+  };
+  showToast('Dados apagados', 'warning');
+  renderAll();
+}
+
+function exportarCSV(categoria) {
+  let rows = [];
+  let header = '';
+  if (categoria === 'estudos') {
+    header = 'Data,Hora,Disciplina,Duracao_min,Tipo,Plataforma,Descricao';
+    rows = state.estudos.map(e => [
+      formatDate(e.timestamp), formatTime(e.timestamp),
+      e.disciplina, e.duracao, e.tipo || '', e.plataforma || '',
+      `"${(e.descricao||'').replace(/"/g,'""')}"`
+    ].join(','));
+  } else if (categoria === 'trabalho') {
+    header = 'Data_Criacao,Descricao,Prioridade,Concluida,Data_Conclusao';
+    rows = state.trabalho.tarefas.map(t => [
+      formatDate(t.timestamp),
+      `"${t.descricao.replace(/"/g,'""')}"`,
+      t.prioridade,
+      t.concluida ? 'Sim' : 'Nao',
+      t.timestampConclusao ? formatDate(t.timestampConclusao) : ''
+    ].join(','));
+  } else if (categoria === 'saude') {
+    header = 'Data,Tipo,Duracao_min,Rendimento,Categoria';
+    rows = [
+      ...state.saude.atividades.map(a => [
+        formatDate(a.timestamp), a.tipo, a.duracao, a.rendimento, 'Exercicio'
+      ].join(',')),
+      ...state.saude.sonos.map(s => [
+        formatDate(s.timestamp), 'sono', s.horas, s.qualidade, 'Sono'
+      ].join(','))
+    ];
+  }
+  const csv = '\ufeff' + header + '\n' + rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `${categoria}-${todayISO()}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast(`✓ ${categoria}.csv exportado`);
+}
+
+function exportarICS() {
+  const m = computeMetrics();
+  const events = m.estudosHoje.map(e => {
+    const start = new Date(e.timestamp);
+    const end = new Date(start.getTime() + e.duracao * 60000);
+    const fmt = d => d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+    return [
+      'BEGIN:VEVENT',
+      'UID:' + e.id + '@dashboard-vida',
+      'DTSTAMP:' + fmt(new Date()),
+      'DTSTART:' + fmt(start),
+      'DTEND:' + fmt(end),
+      'SUMMARY:📚 ' + e.disciplina + ' — ' + (e.descricao||''),
+      'DESCRIPTION:' + (e.tipo||'') + ' · ' + e.duracao + 'min',
+      'END:VEVENT'
+    ].join('\r\n');
+  }).join('\r\n');
+
+  if (!events) { showToast('Nada para exportar hoje', 'warning'); return; }
+
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DashboardVida//PT-BR',events,'END:VCALENDAR'].join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `sessoes-${todayISO()}.ics`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('✓ Sessões exportadas (.ics)');
+}
+
+function renderIntegracao() {
+  // Global stats
+  const totalEstudoH = state.estudos.reduce((s,e) => s + (e.duracao||0), 0) / 60;
+  const totalTarefas = state.trabalho.tarefas.length;
+  const totalConcluidas = state.trabalho.tarefas.filter(t => t.concluida).length;
+  const totalExercicio = state.saude.atividades.reduce((s,a) => s + (a.duracao||0), 0);
+  const totalDevocional = state.espiritual.devocionais.length;
+  const totalReflexoes = state.espiritual.reflexoes.length;
+
+  document.getElementById('stats-globais').innerHTML = `
+    <div class="summary-stat">
+      <div class="label">Total Estudo</div>
+      <div class="value text-blue">${totalEstudoH.toFixed(1)}h</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Sessões</div>
+      <div class="value">${state.estudos.length}</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Tarefas Concluídas</div>
+      <div class="value text-success">${totalConcluidas}/${totalTarefas}</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Exercícios</div>
+      <div class="value">${state.saude.atividades.length}</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Devocionais</div>
+      <div class="value text-purple">${totalDevocional}</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Reflexões</div>
+      <div class="value">${totalReflexoes}</div>
+    </div>
+  `;
+}
+
+/* =========================================================================
+   AGENDA — sistema integrado com auto-registro nas demais abas
+   ========================================================================= */
+
+const CATEGORIAS_AGENDA = {
+  'estudo':     { icon: '📚', nome: 'Estudo',                 cor: '#3B82F6', cls: 'cat-estudo' },
+  'trabalho':   { icon: '💼', nome: 'Trabalho',               cor: '#F97316', cls: 'cat-trabalho' },
+  'exercicio':  { icon: '🏃', nome: 'Exercício',              cor: '#10B981', cls: 'cat-exercicio' },
+  'sono':       { icon: '😴', nome: 'Sono',                   cor: '#06B6D4', cls: 'cat-sono' },
+  'devocional': { icon: '🙏', nome: 'Devocional',             cor: '#8B5CF6', cls: 'cat-devocional' },
+  'reflexao':   { icon: '✍️', nome: 'Reflexão',               cor: '#A78BFA', cls: 'cat-reflexao' },
+  'pessoal':    { icon: '🌱', nome: 'Desenvolvimento Pessoal', cor: '#EC4899', cls: 'cat-pessoal' },
+  'amor':       { icon: '💗', nome: 'Vida Amorosa',           cor: '#F472B6', cls: 'cat-amor' },
+  'social':     { icon: '👥', nome: 'Social',                 cor: '#06B6D4', cls: 'cat-social' },
+  'outro':      { icon: '📌', nome: 'Outro',                  cor: '#94A3B8', cls: 'cat-outro' }
+};
+
+// Estado de navegação da agenda (data atualmente visualizada)
+let agendaDataAtual = todayISO();
+// ID de compromisso sendo editado (null = novo)
+let editandoCompromissoId = null;
+
+/* --- Selects e formulário --- */
+
+function popularSelectHoras() {
+  const sel = document.getElementById('comp-hora');
+  if (!sel) return;
+  let opts = '';
+  for (let h = 5; h < 24; h++) {
+    for (let m = 0; m < 60; m += 30) {
+      const hh = String(h).padStart(2, '0');
+      const mm = String(m).padStart(2, '0');
+      const val = `${hh}:${mm}`;
+      opts += `<option value="${val}">${val}</option>`;
+    }
+  }
+  sel.innerHTML = opts;
+}
+
+function popularSelectDisciplinaAgenda() {
+  const sel = document.getElementById('comp-disciplina');
+  if (!sel) return;
+  sel.innerHTML = Object.entries(DISCIPLINAS).map(([code, d]) =>
+    `<option value="${code}">${code} — ${d.name}${d.critica ? ' ⭐⭐⭐' : ''}</option>`
+  ).join('');
+}
+
+function atualizarCamposCompromisso() {
+  const cat = document.getElementById('comp-categoria').value;
+  const wrappers = {
+    'estudo':     ['campo-disciplina-wrap', 'campo-tipo-estudo-wrap'],
+    'trabalho':   ['campo-prioridade-wrap'],
+    'exercicio':  ['campo-tipo-exercicio-wrap', 'campo-rendimento-wrap'],
+    'sono':       ['campo-qualidade-sono-wrap'],
+    'devocional': ['campo-tipo-devocional-wrap'],
+    'reflexao':   ['campo-topico-reflexao-wrap'],
+    'pessoal':    ['campo-tipo-pessoal-wrap'],
+    'amor':       ['campo-tipo-amor-wrap'],
+    'social':     ['campo-tipo-social-wrap'],
+    'outro':      []
+  };
+  // Esconder todos
+  ['campo-disciplina-wrap','campo-tipo-estudo-wrap','campo-prioridade-wrap',
+   'campo-tipo-exercicio-wrap','campo-rendimento-wrap','campo-qualidade-sono-wrap',
+   'campo-tipo-devocional-wrap','campo-topico-reflexao-wrap','campo-tipo-pessoal-wrap',
+   'campo-tipo-amor-wrap','campo-tipo-social-wrap'
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  // Mostrar os relevantes
+  (wrappers[cat] || []).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'flex';
+  });
+}
+
+function abrirFormCompromisso(horaPreSelect = null) {
+  editandoCompromissoId = null;
+  document.getElementById('agenda-form-titulo').textContent = 'Novo Compromisso';
+  document.getElementById('comp-data').value = agendaDataAtual;
+  document.getElementById('comp-hora').value = horaPreSelect || proximoSlotMeiaHora();
+  document.getElementById('comp-duracao').value = '60';
+  document.getElementById('comp-categoria').value = 'estudo';
+  document.getElementById('comp-descricao').value = '';
+  document.getElementById('comp-rendimento').value = 7;
+  document.getElementById('comp-rendimento-val').textContent = '7/10';
+  document.getElementById('comp-qualidade-sono').value = 7;
+  document.getElementById('comp-qualidade-val').textContent = '7/10';
+  atualizarCamposCompromisso();
+  document.getElementById('agenda-form').classList.add('visible');
+  document.getElementById('agenda-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function fecharFormCompromisso() {
+  document.getElementById('agenda-form').classList.remove('visible');
+  editandoCompromissoId = null;
+}
+
+function proximoSlotMeiaHora() {
+  const now = new Date();
+  let h = now.getHours();
+  let m = now.getMinutes() < 30 ? 30 : 0;
+  if (m === 0) h += 1;
+  if (h >= 24) h = 23;
+  return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+}
+
+function salvarCompromisso(concluirAgora) {
+  const data = document.getElementById('comp-data').value;
+  const hora = document.getElementById('comp-hora').value;
+  const duracao = parseInt(document.getElementById('comp-duracao').value);
+  const categoria = document.getElementById('comp-categoria').value;
+  const descricao = document.getElementById('comp-descricao').value.trim();
+
+  if (!data || !hora) return showToast('Data e horário obrigatórios', 'error');
+  if (!duracao || duracao < 30) return showToast('Duração inválida', 'error');
+
+  // Captura detalhes específicos por categoria
+  const detalhes = {};
+  if (categoria === 'estudo') {
+    detalhes.disciplina = document.getElementById('comp-disciplina').value;
+    detalhes.tipoEstudo = document.getElementById('comp-tipo-estudo').value;
+    if (!detalhes.disciplina) return showToast('Selecione uma disciplina', 'error');
+  } else if (categoria === 'trabalho') {
+    detalhes.prioridade = document.getElementById('comp-prioridade').value;
+    if (descricao.length < 5) return showToast('Descrição mín. 5 caracteres para tarefa', 'error');
+  } else if (categoria === 'exercicio') {
+    detalhes.tipoExercicio = document.getElementById('comp-tipo-exercicio').value;
+    detalhes.rendimento = parseInt(document.getElementById('comp-rendimento').value);
+  } else if (categoria === 'sono') {
+    detalhes.qualidade = parseInt(document.getElementById('comp-qualidade-sono').value);
+  } else if (categoria === 'devocional') {
+    detalhes.tipoDevocional = document.getElementById('comp-tipo-devocional').value;
+    if (!descricao) return showToast('Descreva a passagem ou tema', 'error');
+  } else if (categoria === 'reflexao') {
+    detalhes.topico = document.getElementById('comp-topico-reflexao').value;
+    if (concluirAgora && descricao.length < 20) {
+      return showToast('Reflexão precisa de mín. 20 caracteres para registrar', 'error');
+    }
+  } else if (categoria === 'pessoal') {
+    detalhes.tipoPessoal = document.getElementById('comp-tipo-pessoal').value;
+  } else if (categoria === 'amor') {
+    detalhes.tipoAmor = document.getElementById('comp-tipo-amor').value;
+    if (!descricao) return showToast('Descreva o momento', 'error');
+  } else if (categoria === 'social') {
+    detalhes.tipoSocial = document.getElementById('comp-tipo-social').value;
+    if (!descricao) return showToast('Descreva a interação', 'error');
+  }
+
+  // Editar ou criar?
+  let compromisso;
+  if (editandoCompromissoId) {
+    compromisso = state.agenda.compromissos.find(c => c.id === editandoCompromissoId);
+    if (!compromisso) { editandoCompromissoId = null; return; }
+    // Se estava concluído, desfaz vínculo antigo antes de aplicar mudanças
+    if (compromisso.concluido && compromisso.registroVinculado) {
+      removerRegistroVinculado(compromisso);
+      compromisso.concluido = false;
+      compromisso.timestampConclusao = null;
+      compromisso.registroVinculado = null;
+    }
+    Object.assign(compromisso, { data, hora, duracao, categoria, detalhes, descricao });
+  } else {
+    compromisso = {
+      id: uid(),
+      data, hora, duracao, categoria, detalhes, descricao,
+      concluido: false,
+      timestampCriacao: new Date().toISOString(),
+      timestampConclusao: null,
+      registroVinculado: null
+    };
+    state.agenda.compromissos.push(compromisso);
+  }
+
+  if (concluirAgora) {
+    concluirCompromissoLogica(compromisso);
+  }
+
+  saveState();
+  fecharFormCompromisso();
+  showToast(concluirAgora ? '✓ Compromisso salvo e registrado' : '📅 Compromisso agendado');
+  renderAll();
+}
+
+/* --- Conclusão de compromisso: cria registro vinculado na aba correspondente --- */
+
+function concluirCompromissoLogica(c) {
+  // Calcula timestamp baseado no horário planejado
+  const dt = new Date(`${c.data}T${c.hora}:00`);
+  const ts = dt.toISOString();
+  let registroId = null;
+
+  if (c.categoria === 'estudo') {
+    registroId = uid();
+    state.estudos.push({
+      id: registroId,
+      disciplina: c.detalhes.disciplina,
+      duracao: c.duracao,
+      tipo: c.detalhes.tipoEstudo || 'videoaula',
+      plataforma: '',
+      descricao: c.descricao || '',
+      timestamp: ts,
+      origemAgenda: c.id
+    });
+  } else if (c.categoria === 'trabalho') {
+    registroId = uid();
+    state.trabalho.tarefas.push({
+      id: registroId,
+      descricao: c.descricao,
+      prioridade: c.detalhes.prioridade || 'media',
+      concluida: true,
+      timestamp: ts,
+      timestampConclusao: new Date().toISOString(),
+      origemAgenda: c.id
+    });
+  } else if (c.categoria === 'exercicio') {
+    registroId = uid();
+    state.saude.atividades.push({
+      id: registroId,
+      tipo: c.detalhes.tipoExercicio || 'caminhada',
+      duracao: c.duracao,
+      rendimento: c.detalhes.rendimento || 7,
+      timestamp: ts,
+      origemAgenda: c.id
+    });
+  } else if (c.categoria === 'sono') {
+    registroId = uid();
+    // Para sono, duracao em min → converte para horas
+    const horas = +(c.duracao / 60).toFixed(1);
+    // Remove sono do mesmo dia se houver (para não duplicar)
+    const dataKey = c.data;
+    state.saude.sonos = state.saude.sonos.filter(s => !s.timestamp || !s.timestamp.startsWith(dataKey) || s.origemAgenda);
+    state.saude.sonos.push({
+      id: registroId,
+      horas: horas,
+      qualidade: c.detalhes.qualidade || 7,
+      timestamp: ts,
+      origemAgenda: c.id
+    });
+  } else if (c.categoria === 'devocional') {
+    registroId = uid();
+    state.espiritual.devocionais.push({
+      id: registroId,
+      tipo: c.detalhes.tipoDevocional || 'oracao',
+      duracao: c.duracao,
+      descricao: c.descricao || '—',
+      timestamp: ts,
+      origemAgenda: c.id
+    });
+  } else if (c.categoria === 'reflexao') {
+    registroId = uid();
+    state.espiritual.reflexoes.push({
+      id: registroId,
+      topico: c.detalhes.topico || '',
+      texto: c.descricao,
+      timestamp: ts,
+      origemAgenda: c.id
+    });
+  } else if (c.categoria === 'pessoal') {
+    registroId = uid();
+    state.pessoal.atividades.push({
+      id: registroId,
+      tipo: c.detalhes.tipoPessoal || 'leitura',
+      duracao: c.duracao,
+      descricao: c.descricao || '',
+      timestamp: ts,
+      origemAgenda: c.id
+    });
+  } else if (c.categoria === 'amor') {
+    registroId = uid();
+    state.pessoal.amor.push({
+      id: registroId,
+      tipo: c.detalhes.tipoAmor || 'qualidade',
+      descricao: c.descricao,
+      timestamp: ts,
+      origemAgenda: c.id
+    });
+  } else if (c.categoria === 'social') {
+    registroId = uid();
+    state.social.interacoes.push({
+      id: registroId,
+      tipo: c.detalhes.tipoSocial || 'conversa-profunda',
+      descricao: c.descricao,
+      timestamp: ts,
+      origemAgenda: c.id
+    });
+  }
+  // 'outro' não gera registro
+
+  c.concluido = true;
+  c.timestampConclusao = new Date().toISOString();
+  c.registroVinculado = registroId;
+}
+
+function concluirCompromisso(id) {
+  const c = state.agenda.compromissos.find(x => x.id === id);
+  if (!c) return;
+  if (c.concluido) return;
+
+  // Reflexão precisa de texto
+  if (c.categoria === 'reflexao' && (!c.descricao || c.descricao.length < 20)) {
+    const txt = prompt('Digite o texto da reflexão (mín. 20 caracteres):', c.descricao || '');
+    if (!txt || txt.trim().length < 20) {
+      showToast('Texto curto demais', 'error');
+      return;
+    }
+    c.descricao = txt.trim();
+  }
+
+  concluirCompromissoLogica(c);
+  saveState();
+  const cat = CATEGORIAS_AGENDA[c.categoria];
+  showToast(`✓ Concluído · ${cat ? cat.nome : ''} registrado automaticamente`);
+  renderAll();
+}
+
+function desfazerCompromisso(id) {
+  const c = state.agenda.compromissos.find(x => x.id === id);
+  if (!c || !c.concluido) return;
+  if (!confirm('Desfazer conclusão? O registro vinculado também será removido.')) return;
+  removerRegistroVinculado(c);
+  c.concluido = false;
+  c.timestampConclusao = null;
+  c.registroVinculado = null;
+  saveState();
+  showToast('Conclusão desfeita', 'info');
+  renderAll();
+}
+
+function removerRegistroVinculado(c) {
+  if (!c.registroVinculado) return;
+  const rid = c.registroVinculado;
+  if (c.categoria === 'estudo') state.estudos = state.estudos.filter(x => x.id !== rid);
+  else if (c.categoria === 'trabalho') state.trabalho.tarefas = state.trabalho.tarefas.filter(x => x.id !== rid);
+  else if (c.categoria === 'exercicio') state.saude.atividades = state.saude.atividades.filter(x => x.id !== rid);
+  else if (c.categoria === 'sono') state.saude.sonos = state.saude.sonos.filter(x => x.id !== rid);
+  else if (c.categoria === 'devocional') state.espiritual.devocionais = state.espiritual.devocionais.filter(x => x.id !== rid);
+  else if (c.categoria === 'reflexao') state.espiritual.reflexoes = state.espiritual.reflexoes.filter(x => x.id !== rid);
+  else if (c.categoria === 'pessoal') state.pessoal.atividades = state.pessoal.atividades.filter(x => x.id !== rid);
+  else if (c.categoria === 'amor') state.pessoal.amor = state.pessoal.amor.filter(x => x.id !== rid);
+  else if (c.categoria === 'social') state.social.interacoes = state.social.interacoes.filter(x => x.id !== rid);
+}
+
+function removerCompromisso(id) {
+  const c = state.agenda.compromissos.find(x => x.id === id);
+  if (!c) return;
+  const msg = c.concluido
+    ? '⚠️ Este compromisso está concluído. Remover também apagará o registro vinculado na outra aba. Continuar?'
+    : 'Remover este compromisso?';
+  if (!confirm(msg)) return;
+  if (c.concluido) removerRegistroVinculado(c);
+  state.agenda.compromissos = state.agenda.compromissos.filter(x => x.id !== id);
+  saveState();
+  showToast('Compromisso removido', 'info');
+  renderAll();
+}
+
+function editarCompromisso(id) {
+  const c = state.agenda.compromissos.find(x => x.id === id);
+  if (!c) return;
+  editandoCompromissoId = id;
+  document.getElementById('agenda-form-titulo').textContent = 'Editar Compromisso';
+  document.getElementById('comp-data').value = c.data;
+  document.getElementById('comp-categoria').value = c.categoria;
+  atualizarCamposCompromisso();
+  document.getElementById('comp-hora').value = c.hora;
+  document.getElementById('comp-duracao').value = c.duracao;
+  document.getElementById('comp-descricao').value = c.descricao || '';
+  const d = c.detalhes || {};
+  if (d.disciplina) document.getElementById('comp-disciplina').value = d.disciplina;
+  if (d.tipoEstudo) document.getElementById('comp-tipo-estudo').value = d.tipoEstudo;
+  if (d.prioridade) document.getElementById('comp-prioridade').value = d.prioridade;
+  if (d.tipoExercicio) document.getElementById('comp-tipo-exercicio').value = d.tipoExercicio;
+  if (d.rendimento) {
+    document.getElementById('comp-rendimento').value = d.rendimento;
+    document.getElementById('comp-rendimento-val').textContent = d.rendimento + '/10';
+  }
+  if (d.qualidade) {
+    document.getElementById('comp-qualidade-sono').value = d.qualidade;
+    document.getElementById('comp-qualidade-val').textContent = d.qualidade + '/10';
+  }
+  if (d.tipoDevocional) document.getElementById('comp-tipo-devocional').value = d.tipoDevocional;
+  if (d.topico) document.getElementById('comp-topico-reflexao').value = d.topico;
+  if (d.tipoPessoal) document.getElementById('comp-tipo-pessoal').value = d.tipoPessoal;
+  if (d.tipoAmor) document.getElementById('comp-tipo-amor').value = d.tipoAmor;
+  if (d.tipoSocial) document.getElementById('comp-tipo-social').value = d.tipoSocial;
+  document.getElementById('agenda-form').classList.add('visible');
+  document.getElementById('agenda-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* --- Navegação de data --- */
+
+function agendaNavegarDia(delta) {
+  const d = new Date(agendaDataAtual + 'T12:00:00');
+  d.setDate(d.getDate() + delta);
+  agendaDataAtual = d.toISOString().split('T')[0];
+  renderAgenda();
+}
+
+function agendaIrHoje() {
+  agendaDataAtual = todayISO();
+  renderAgenda();
+}
+
+/* --- Renderização da timeline --- */
+
+function renderAgenda() {
+  // Atualiza display de data
+  const d = new Date(agendaDataAtual + 'T12:00:00');
+  const fmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+  const dataStr = fmt.format(d);
+  const isHoje = agendaDataAtual === todayISO();
+  const display = dataStr.charAt(0).toUpperCase() + dataStr.slice(1) + (isHoje ? ' · HOJE' : '');
+  document.getElementById('agenda-data-atual').textContent = display;
+  document.getElementById('agenda-data-h3').textContent = display;
+
+  // Filtra compromissos do dia
+  const comps = state.agenda.compromissos
+    .filter(c => c.data === agendaDataAtual)
+    .sort((a,b) => a.hora.localeCompare(b.hora));
+
+  // Resumo
+  const totalMin = comps.reduce((s,c) => s + c.duracao, 0);
+  const concluidos = comps.filter(c => c.concluido).length;
+  document.getElementById('agenda-resumo-dia').textContent =
+    `${comps.length} compromisso${comps.length !== 1 ? 's' : ''} · ${(totalMin/60).toFixed(1)}h planejadas · ${concluidos} concluído${concluidos !== 1 ? 's' : ''}`;
+
+  // Summary cards por categoria
+  const porCat = {};
+  comps.forEach(c => {
+    porCat[c.categoria] = (porCat[c.categoria] || 0) + c.duracao;
+  });
+  const summaryHTML = Object.entries(porCat).map(([cat, min]) => {
+    const info = CATEGORIAS_AGENDA[cat];
+    return `<div class="summary-stat" style="border-left: 4px solid ${info.cor}">
+      <div class="label">${info.icon} ${info.nome}</div>
+      <div class="value" style="color:${info.cor};font-size:18px">${(min/60).toFixed(1)}h</div>
+    </div>`;
+  }).join('');
+  document.getElementById('agenda-summary').innerHTML = summaryHTML ||
+    '<div class="summary-stat" style="grid-column:1/-1"><div class="label">Sem compromissos no dia</div><div class="value text-secondary" style="font-size:14px">Clique em + Novo Compromisso ou em um horário da timeline</div></div>';
+
+  // Timeline: slots de 30min de 05:30 a 23:30
+  const slots = [];
+  for (let h = 5; h < 24; h++) {
+    for (let m = 0; m < 60; m += 30) {
+      if (h === 5 && m === 0) continue; // começa em 05:30
+      slots.push({ hh: h, mm: m, time: `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}` });
+    }
+  }
+
+  // Mapeia compromisso por slot inicial (primeiro slot ocupado)
+  const compsBySlot = {};
+  comps.forEach(c => {
+    if (!compsBySlot[c.hora]) compsBySlot[c.hora] = [];
+    compsBySlot[c.hora].push(c);
+  });
+
+  // Quais slots estão "cobertos" por compromissos (para não duplicar visualmente)
+  // Mostraremos cada compromisso APENAS no slot inicial; ele se estende visualmente via altura
+  const slotsHTML = slots.map(slot => {
+    const isHora = slot.mm === 0;
+    const compsAqui = compsBySlot[slot.time] || [];
+    const eventosHTML = compsAqui.map(c => renderEvento(c)).join('');
+    return `
+      <div class="agenda-slot ${isHora ? 'hour-mark' : 'half-mark'}" data-time="${slot.time}">
+        <div class="agenda-time-label ${isHora ? 'hour' : ''}">${slot.time}</div>
+        <div class="agenda-slot-content" onclick="abrirFormCompromisso('${slot.time}')">${eventosHTML}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Linha "agora" se for hoje
+  let nowLineHTML = '';
+  if (isHoje) {
+    const now = new Date();
+    const minutosDesdeInicio = (now.getHours() - 5) * 60 + now.getMinutes() - 30;
+    if (minutosDesdeInicio >= 0 && minutosDesdeInicio < (slots.length * 30)) {
+      // Cada slot tem ~38px (36 min-height + bordas) — vamos calcular por offset
+      // Posição em pixels: (minutos / 30) * altura_média_slot
+      // Usaremos posicionamento relativo via porcentagem no timeline
+      const totalMinTimeline = slots.length * 30;
+      const pctTop = (minutosDesdeInicio / totalMinTimeline) * 100;
+      const horaAgora = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+      nowLineHTML = `<div class="agenda-now-line" style="top: calc(${pctTop}% + 0px)">
+        <span class="agenda-now-label">AGORA · ${horaAgora}</span>
+      </div>`;
+    }
+  }
+
+  document.getElementById('agenda-timeline').innerHTML = slotsHTML + nowLineHTML;
+}
+
+function renderEvento(c) {
+  const cat = CATEGORIAS_AGENDA[c.categoria] || CATEGORIAS_AGENDA['outro'];
+  const horaFim = somarMinutos(c.hora, c.duracao);
+  const altura = (c.duracao / 30) * 38 - 4; // 38px por slot (aprox)
+  const titulo = construirTituloEvento(c);
+
+  let acoesHTML;
+  if (c.concluido) {
+    acoesHTML = `
+      <button class="btn-undo" onclick="desfazerCompromisso(${c.id})" title="Desfazer conclusão">↺</button>
+      <button class="btn-del" onclick="removerCompromisso(${c.id})" title="Remover">✕</button>
+    `;
+  } else {
+    acoesHTML = `
+      <button class="btn-done" onclick="concluirCompromisso(${c.id})" title="Concluir e registrar">✓</button>
+      <button class="btn-undo" onclick="editarCompromisso(${c.id})" title="Editar" style="background:#3B82F6">✎</button>
+      <button class="btn-del" onclick="removerCompromisso(${c.id})" title="Remover">✕</button>
+    `;
+  }
+
+  return `
+    <div class="agenda-event ${cat.cls} ${c.concluido ? 'concluido' : ''}" style="min-height:${altura}px" onclick="event.stopPropagation()">
+      <div class="agenda-event-info">
+        <div class="agenda-event-time">
+          <span class="cat-badge" style="background:${cat.cor}33;color:${cat.cor}">${cat.icon} ${cat.nome}</span>
+          ${c.hora} – ${horaFim} · ${c.duracao}min
+          ${c.concluido ? ' · ✓ REGISTRADO' : ''}
+        </div>
+        <div class="agenda-event-title">${escapeHtml(titulo)}</div>
+        ${c.descricao ? `<div class="agenda-event-desc">${escapeHtml(c.descricao)}</div>` : ''}
+      </div>
+      <div class="agenda-event-actions">${acoesHTML}</div>
+    </div>
+  `;
+}
+
+function construirTituloEvento(c) {
+  const d = c.detalhes || {};
+  if (c.categoria === 'estudo') {
+    const disc = DISCIPLINAS[d.disciplina];
+    return `${d.disciplina || 'Estudo'}${disc ? ' — ' + disc.name : ''}${disc && disc.critica ? ' ⭐⭐⭐' : ''}`;
+  }
+  if (c.categoria === 'trabalho') {
+    return c.descricao || 'Tarefa';
+  }
+  if (c.categoria === 'exercicio') return `Exercício — ${d.tipoExercicio || ''}`;
+  if (c.categoria === 'sono') return `Sono`;
+  if (c.categoria === 'devocional') return `Devocional — ${d.tipoDevocional || ''}`;
+  if (c.categoria === 'reflexao') return `Reflexão${d.topico ? ' — ' + d.topico : ''}`;
+  if (c.categoria === 'pessoal') return `Pessoal — ${d.tipoPessoal || ''}`;
+  if (c.categoria === 'amor') return `Amor — ${d.tipoAmor || ''}`;
+  if (c.categoria === 'social') return `Social — ${d.tipoSocial || ''}`;
+  return c.descricao || 'Compromisso';
+}
+
+function somarMinutos(hora, min) {
+  const [h, m] = hora.split(':').map(Number);
+  const total = h * 60 + m + min;
+  const hf = Math.floor(total / 60) % 24;
+  const mf = total % 60;
+  return String(hf).padStart(2,'0') + ':' + String(mf).padStart(2,'0');
+}
+
+
+/* =========================================================================
+   GOOGLE DRIVE SYNC — sincronização automática entre dispositivos
+   ========================================================================= */
+
+const GDRIVE_FILE_NAME = 'dashboard-vida-integral-v1.json';
+const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+const CLIENT_ID_KEY = 'dashboardGoogleClientId';
+const AUTO_CONNECT_KEY = 'dashboardGdriveAutoConnect';
+
+let gdriveTokenClient = null;
+let gdriveAccessToken = null;
+let gdriveFileId = null;
+let gdriveLastSync = null;
+let gdriveLastRemoteModified = null;
+let gdriveSyncInProgress = false;
+let gdrivePendingPush = false;
+let gdrivePushTimer = null;
+let gdriveInitialSyncDone = false;
+
+function getClientId() {
+  return localStorage.getItem(CLIENT_ID_KEY) || '';
+}
+
+function salvarClientId() {
+  const input = document.getElementById('client-id-input');
+  const id = input.value.trim();
+  if (!id) return showToast('Cole o Client ID primeiro', 'error');
+  if (!id.endsWith('.apps.googleusercontent.com')) {
+    return showToast('Client ID inválido (deve terminar em .apps.googleusercontent.com)', 'error');
+  }
+  localStorage.setItem(CLIENT_ID_KEY, id);
+  document.getElementById('client-id-status').textContent = '✓ Client ID salvo';
+  showToast('✓ Client ID salvo. Clique em Conectar Google.');
+  gdriveInit();
+  renderSyncUI();
+}
+
+function limparClientId() {
+  if (!confirm('Limpar o Client ID? A sincronização também será desconectada.')) return;
+  if (gdriveAccessToken) disconnectGoogleDrive();
+  localStorage.removeItem(CLIENT_ID_KEY);
+  localStorage.removeItem(AUTO_CONNECT_KEY);
+  document.getElementById('client-id-input').value = '';
+  document.getElementById('client-id-status').textContent = '';
+  renderSyncUI();
+  showToast('Client ID removido', 'info');
+}
+
+function gdriveInit() {
+  const clientId = getClientId();
+  if (!clientId) return false;
+  if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+    return false;
+  }
+  try {
+    gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: GDRIVE_SCOPE,
+      callback: handleTokenResponse,
+      error_callback: (err) => {
+        console.error('Token error:', err);
+        setSyncStatus('error', err.message || 'Falha na autenticação');
+      }
+    });
+    return true;
+  } catch (e) {
+    console.error('gdriveInit error:', e);
+    return false;
+  }
+}
+
+function handleTokenResponse(resp) {
+  if (resp.error) {
+    setSyncStatus('error', 'Erro: ' + resp.error);
+    return;
+  }
+  gdriveAccessToken = resp.access_token;
+  localStorage.setItem(AUTO_CONNECT_KEY, '1');
+  setSyncStatus('connecting', 'Verificando arquivo no Drive...');
+  if (!gdriveInitialSyncDone) {
+    gdriveInitialSync();
+  } else {
+    setSyncStatus('connected');
+  }
+}
+
+function connectGoogleDrive() {
+  const clientId = getClientId();
+  if (!clientId) {
+    showToast('Configure o Client ID primeiro', 'warning');
+    document.getElementById('sync-config-section').setAttribute('open', '');
+    document.getElementById('client-id-input').focus();
+    return;
+  }
+  if (!window.google || !window.google.accounts) {
+    showToast('Google Identity ainda carregando, tente em 2s', 'warning');
+    return;
+  }
+  if (!gdriveTokenClient) {
+    if (!gdriveInit()) {
+      showToast('Falha ao inicializar Google Auth', 'error');
+      return;
+    }
+  }
+  setSyncStatus('connecting', 'Aguardando autorização...');
+  gdriveTokenClient.requestAccessToken({ prompt: 'consent' });
+}
+
+function disconnectGoogleDrive() {
+  if (!confirm('Desconectar do Google Drive? Os dados continuam salvos localmente.')) return;
+  if (gdriveAccessToken && window.google && window.google.accounts) {
+    try { google.accounts.oauth2.revoke(gdriveAccessToken, () => {}); } catch (e) {}
+  }
+  gdriveAccessToken = null;
+  gdriveFileId = null;
+  gdriveLastSync = null;
+  gdriveLastRemoteModified = null;
+  gdriveInitialSyncDone = false;
+  localStorage.removeItem(AUTO_CONNECT_KEY);
+  setSyncStatus('disconnected');
+  showToast('Desconectado do Google Drive');
+}
+
+async function gdriveInitialSync() {
+  if (gdriveSyncInProgress) return;
+  gdriveSyncInProgress = true;
+  setSyncStatus('syncing', 'Buscando dados no Drive...');
+  try {
+    gdriveFileId = await findSyncFile();
+
+    if (gdriveFileId) {
+      // Arquivo existe no Drive: compara com local
+      const remoteContent = await readSyncFile();
+      let remoteState;
+      try { remoteState = JSON.parse(remoteContent); }
+      catch (e) { throw new Error('Arquivo remoto corrompido'); }
+
+      const localEmpty = isStateEmpty(state);
+      const remoteEmpty = isStateEmpty(remoteState);
+
+      if (localEmpty && !remoteEmpty) {
+        // Sem dados locais → carrega do Drive
+        state = mergeState(remoteState);
+        saveStateLocal();
+        showToast('✓ Dados carregados do Drive');
+      } else if (!localEmpty && remoteEmpty) {
+        // Apenas local → envia para Drive
+        await pushToDrive();
+        showToast('✓ Dados locais enviados ao Drive');
+      } else if (!localEmpty && !remoteEmpty) {
+        // Ambos têm dados: decide pela data mais recente
+        const localCount = countTotalEntries(state);
+        const remoteCount = countTotalEntries(remoteState);
+        const choice = confirm(
+          'CONFLITO: encontrei dados em ambos os lados.\n\n' +
+          `• Drive: ${remoteCount} registros (última modificação: ${gdriveLastRemoteModified ? new Date(gdriveLastRemoteModified).toLocaleString('pt-BR') : '—'})\n` +
+          `• Este dispositivo: ${localCount} registros\n\n` +
+          'OK = USAR DADOS DO DRIVE (descarta local)\n' +
+          'Cancelar = ENVIAR DADOS LOCAIS (sobrescreve Drive)'
+        );
+        if (choice) {
+          state = mergeState(remoteState);
+          saveStateLocal();
+          showToast('✓ Dados do Drive aplicados');
+        } else {
+          await pushToDrive();
+          showToast('✓ Dados locais enviados');
+        }
+      } else {
+        // Ambos vazios: nada a fazer
+      }
+    } else {
+      // Drive vazio: cria arquivo com dados locais (ou vazio)
+      await pushToDrive();
+    }
+    gdriveLastSync = new Date();
+    gdriveInitialSyncDone = true;
+    setSyncStatus('connected');
+    renderAll();
+  } catch (e) {
+    console.error('Initial sync error:', e);
+    setSyncStatus('error', e.message);
+  } finally {
+    gdriveSyncInProgress = false;
+  }
+}
+
+function isStateEmpty(s) {
+  if (!s) return true;
+  const total =
+    (s.estudos || []).length +
+    ((s.trabalho && s.trabalho.tarefas) || []).length +
+    ((s.saude && s.saude.atividades) || []).length +
+    ((s.saude && s.saude.sonos) || []).length +
+    ((s.espiritual && s.espiritual.devocionais) || []).length +
+    ((s.espiritual && s.espiritual.reflexoes) || []).length +
+    ((s.pessoal && s.pessoal.atividades) || []).length +
+    ((s.pessoal && s.pessoal.amor) || []).length +
+    ((s.social && s.social.interacoes) || []).length +
+    ((s.agenda && s.agenda.compromissos) || []).length;
+  return total === 0;
+}
+
+function countTotalEntries(s) {
+  return (s.estudos || []).length +
+    ((s.trabalho && s.trabalho.tarefas) || []).length +
+    ((s.saude && s.saude.atividades) || []).length +
+    ((s.saude && s.saude.sonos) || []).length +
+    ((s.espiritual && s.espiritual.devocionais) || []).length +
+    ((s.espiritual && s.espiritual.reflexoes) || []).length +
+    ((s.pessoal && s.pessoal.atividades) || []).length +
+    ((s.pessoal && s.pessoal.amor) || []).length +
+    ((s.social && s.social.interacoes) || []).length +
+    ((s.agenda && s.agenda.compromissos) || []).length;
+}
+
+function mergeState(loaded) {
+  // Normalize structure on load
+  return {
+    estudos: loaded.estudos || [],
+    trabalho: { tarefas: (loaded.trabalho && loaded.trabalho.tarefas) || [] },
+    saude: {
+      atividades: (loaded.saude && loaded.saude.atividades) || [],
+      sonos: (loaded.saude && loaded.saude.sonos) || []
+    },
+    espiritual: {
+      devocionais: (loaded.espiritual && loaded.espiritual.devocionais) || [],
+      reflexoes: (loaded.espiritual && loaded.espiritual.reflexoes) || []
+    },
+    pessoal: {
+      atividades: (loaded.pessoal && loaded.pessoal.atividades) || [],
+      amor: (loaded.pessoal && loaded.pessoal.amor) || []
+    },
+    social: { interacoes: (loaded.social && loaded.social.interacoes) || [] },
+    agenda: { compromissos: (loaded.agenda && loaded.agenda.compromissos) || [] }
+  };
+}
+
+async function findSyncFile() {
+  const url = 'https://www.googleapis.com/drive/v3/files?' +
+    'spaces=appDataFolder&' +
+    `q=${encodeURIComponent(`name='${GDRIVE_FILE_NAME}'`)}&` +
+    'fields=files(id,modifiedTime)';
+  const r = await gdriveFetch(url);
+  if (!r.ok) throw new Error('Busca falhou (HTTP ' + r.status + ')');
+  const data = await r.json();
+  if (data.files && data.files.length > 0) {
+    gdriveLastRemoteModified = data.files[0].modifiedTime;
+    return data.files[0].id;
+  }
+  return null;
+}
+
+async function readSyncFile() {
+  const r = await gdriveFetch(
+    `https://www.googleapis.com/drive/v3/files/${gdriveFileId}?alt=media`
+  );
+  if (!r.ok) throw new Error('Leitura falhou (HTTP ' + r.status + ')');
+  return await r.text();
+}
+
+async function pushToDrive() {
+  if (!gdriveAccessToken) return;
+  if (gdriveSyncInProgress && !gdriveInitialSyncDone) { gdrivePendingPush = true; return; }
+  if (gdriveSyncInProgress) { gdrivePendingPush = true; return; }
+
+  gdriveSyncInProgress = true;
+  setSyncStatus('syncing', 'Enviando ao Drive...');
+
+  try {
+    const content = JSON.stringify(state);
+
+    if (!gdriveFileId) {
+      // Cria arquivo
+      const metadata = { name: GDRIVE_FILE_NAME, parents: ['appDataFolder'] };
+      const boundary = 'boundary' + Date.now();
+      const body =
+        `--${boundary}\r\n` +
+        'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+        JSON.stringify(metadata) + '\r\n' +
+        `--${boundary}\r\n` +
+        'Content-Type: application/json\r\n\r\n' +
+        content + '\r\n' +
+        `--${boundary}--`;
+
+      const r = await gdriveFetch(
+        'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+          body
+        }
+      );
+      if (!r.ok) throw new Error('Criação falhou (HTTP ' + r.status + ')');
+      const data = await r.json();
+      gdriveFileId = data.id;
+      gdriveLastRemoteModified = data.modifiedTime;
+    } else {
+      // Atualiza arquivo
+      const r = await gdriveFetch(
+        `https://www.googleapis.com/upload/drive/v3/files/${gdriveFileId}?uploadType=media&fields=id,modifiedTime`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: content
+        }
+      );
+      if (!r.ok) throw new Error('Atualização falhou (HTTP ' + r.status + ')');
+      const data = await r.json();
+      gdriveLastRemoteModified = data.modifiedTime;
+    }
+    gdriveLastSync = new Date();
+    setSyncStatus('connected');
+  } catch (e) {
+    console.error('Push error:', e);
+    setSyncStatus('error', e.message);
+  } finally {
+    gdriveSyncInProgress = false;
+    if (gdrivePendingPush) {
+      gdrivePendingPush = false;
+      setTimeout(pushToDrive, 200);
+    }
+  }
+}
+
+async function pullFromDrive(silent) {
+  if (!gdriveAccessToken || !gdriveFileId) return;
+  if (gdriveSyncInProgress) return;
+  gdriveSyncInProgress = true;
+  if (!silent) setSyncStatus('syncing', 'Verificando Drive...');
+
+  try {
+    const url = `https://www.googleapis.com/drive/v3/files/${gdriveFileId}?fields=modifiedTime`;
+    const r = await gdriveFetch(url);
+    if (!r.ok) throw new Error('Verificação falhou (HTTP ' + r.status + ')');
+    const meta = await r.json();
+
+    if (meta.modifiedTime !== gdriveLastRemoteModified) {
+      // Remoto mudou — busca conteúdo
+      const content = await readSyncFile();
+      const remoteState = JSON.parse(content);
+      state = mergeState(remoteState);
+      saveStateLocal();
+      gdriveLastRemoteModified = meta.modifiedTime;
+      gdriveLastSync = new Date();
+      renderAll();
+      showToast('🔄 Dados atualizados de outro dispositivo', 'info');
+    } else if (!silent) {
+      showToast('✓ Já está atualizado');
+    }
+    setSyncStatus('connected');
+  } catch (e) {
+    console.error('Pull error:', e);
+    setSyncStatus('error', e.message);
+  } finally {
+    gdriveSyncInProgress = false;
+  }
+}
+
+async function gdriveFetch(url, options) {
+  options = options || {};
+  options.headers = options.headers || {};
+  options.headers['Authorization'] = 'Bearer ' + gdriveAccessToken;
+  let r = await fetch(url, options);
+  if (r.status === 401) {
+    // Token expirado: tenta silencioso
+    setSyncStatus('connecting', 'Token expirado, renovando...');
+    const newToken = await refreshTokenSilent();
+    if (newToken) {
+      options.headers['Authorization'] = 'Bearer ' + gdriveAccessToken;
+      r = await fetch(url, options);
+    }
+  }
+  return r;
+}
+
+function refreshTokenSilent() {
+  return new Promise((resolve) => {
+    if (!gdriveTokenClient) { resolve(null); return; }
+    const originalCb = gdriveTokenClient.callback;
+    gdriveTokenClient.callback = (resp) => {
+      gdriveTokenClient.callback = originalCb;
+      if (resp && resp.access_token) {
+        gdriveAccessToken = resp.access_token;
+        resolve(resp.access_token);
+      } else {
+        gdriveAccessToken = null;
+        setSyncStatus('error', 'Reautenticação necessária');
+        resolve(null);
+      }
+    };
+    try { gdriveTokenClient.requestAccessToken({ prompt: '' }); }
+    catch (e) { resolve(null); }
+  });
+}
+
+function forceSyncNow() {
+  if (!gdriveAccessToken) return showToast('Não conectado', 'error');
+  // Primeiro pull, depois push
+  pullFromDrive(false).then(() => {
+    if (!gdriveSyncInProgress) setTimeout(pushToDrive, 300);
+  });
+}
+
+function scheduleSyncPush() {
+  if (!gdriveAccessToken || !gdriveInitialSyncDone) return;
+  if (gdrivePushTimer) clearTimeout(gdrivePushTimer);
+  gdrivePushTimer = setTimeout(pushToDrive, 2500);
+}
+
+/* ===== UI DE STATUS ===== */
+function setSyncStatus(status, detail) {
+  // status: 'disconnected' | 'connecting' | 'connected' | 'syncing' | 'error'
+  const icon = document.getElementById('sync-status-icon');
+  const title = document.getElementById('sync-status-title');
+  const det = document.getElementById('sync-status-detail');
+  const headerDot = document.getElementById('sync-dot');
+  const headerText = document.getElementById('sync-text-header');
+  if (!icon) return;
+
+  let iconStr = '⚪', titleStr = '', detStr = detail || '';
+  if (status === 'disconnected') {
+    iconStr = '⚪';
+    titleStr = getClientId() ? 'Pronto para conectar' : 'Não configurado';
+    if (!detStr) detStr = getClientId() ? 'Clique em "Conectar Google" para iniciar' : 'Configure o Client ID OAuth abaixo';
+  } else if (status === 'connecting') {
+    iconStr = '🟡';
+    titleStr = 'Conectando...';
+  } else if (status === 'syncing') {
+    iconStr = '🔵';
+    titleStr = 'Sincronizando...';
+  } else if (status === 'connected') {
+    iconStr = '🟢';
+    titleStr = 'Sincronizado';
+    if (gdriveLastSync) {
+      detStr = 'Última sincronização: ' + gdriveLastSync.toLocaleTimeString('pt-BR');
+    } else {
+      detStr = 'Conectado ao Google Drive';
+    }
+  } else if (status === 'error') {
+    iconStr = '🔴';
+    titleStr = 'Erro de sincronização';
+  }
+
+  icon.textContent = iconStr;
+  title.textContent = titleStr;
+  det.textContent = detStr;
+  if (headerDot) headerDot.textContent = iconStr;
+  if (headerText) headerText.textContent = titleStr;
+
+  renderSyncUI();
+}
+
+function renderSyncUI() {
+  const btnConnect = document.getElementById('btn-connect');
+  const btnSyncNow = document.getElementById('btn-sync-now');
+  const btnDisconnect = document.getElementById('btn-disconnect');
+  if (!btnConnect) return;
+
+  const hasClientId = !!getClientId();
+  const connected = !!gdriveAccessToken;
+
+  btnConnect.style.display = (hasClientId && !connected) ? 'inline-flex' : 'none';
+  btnSyncNow.style.display = connected ? 'inline-flex' : 'none';
+  btnDisconnect.style.display = connected ? 'inline-flex' : 'none';
+
+  // Preenche Client ID input se existe
+  const input = document.getElementById('client-id-input');
+  if (input && hasClientId && !input.value) {
+    input.value = getClientId();
+    document.getElementById('client-id-status').textContent = '✓ Client ID já configurado';
+  }
+}
+
+function tentarAutoReconectar() {
+  // Aguarda o GIS carregar (script async)
+  const tentativas = [500, 1500, 3000];
+  tentativas.forEach((ms, i) => {
+    setTimeout(() => {
+      if (gdriveAccessToken) return; // já conectou
+      if (!getClientId()) return;
+      if (!window.google || !window.google.accounts) {
+        if (i === tentativas.length - 1) {
+          setSyncStatus('error', 'Google Identity Services não carregou. Recarregue a página.');
+        }
+        return;
+      }
+      if (!gdriveTokenClient && !gdriveInit()) return;
+
+      if (localStorage.getItem(AUTO_CONNECT_KEY) === '1') {
+        // Tenta silencioso (sem popup)
+        setSyncStatus('connecting', 'Reconectando ao Drive...');
+        try {
+          gdriveTokenClient.requestAccessToken({ prompt: '' });
+        } catch (e) {
+          setSyncStatus('disconnected');
+        }
+      } else {
+        setSyncStatus('disconnected');
+      }
+    }, ms);
+  });
+}
+
+
+
+/* ===== RENDER ALL ===== */
+function renderAll() {
+  renderHeader();
+  renderOverview();
+  renderAgenda();
+  renderEstudos();
+  renderTrabalho();
+  renderSaude();
+  renderEspiritual();
+  renderPessoal();
+  renderIntegracao();
+  renderSyncUI();
+}
+
+/* ===== TAB SWITCHING ===== */
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  const btn = document.querySelector(`[data-tab="${tabName}"]`);
+  const content = document.getElementById(`tab-${tabName}`);
+  if (btn) btn.classList.add('active');
+  if (content) content.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ===== INIT ===== */
+function init() {
+  loadState();
+  populateEstudoSelect();
+  popularSelectHoras();
+  popularSelectDisciplinaAgenda();
+  atualizarCamposCompromisso();
+
+  // Tab clicks
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key === 'e') { e.preventDefault(); switchTab('estudos'); document.getElementById('estudo-disciplina').focus(); }
+      if (e.key === 't') { e.preventDefault(); switchTab('trabalho'); document.getElementById('tarefa-descricao').focus(); }
+      if (e.key === 'g') { e.preventDefault(); switchTab('agenda'); }
+      if (e.key === 'n') { e.preventDefault(); switchTab('agenda'); abrirFormCompromisso(); }
+      if (e.key === 's' && e.shiftKey) { e.preventDefault(); if (gdriveAccessToken) forceSyncNow(); }
+    }
+    if (e.key === 'Escape' && document.getElementById('agenda-form').classList.contains('visible')) {
+      fecharFormCompromisso();
+    }
+  });
+
+  // Inicializa UI do sync e tenta auto-reconectar
+  setSyncStatus('disconnected');
+  renderSyncUI();
+  tentarAutoReconectar();
+
+  // Sincroniza ao voltar a focar a aba (caso o usuário tenha editado em outro dispositivo)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && gdriveAccessToken && gdriveInitialSyncDone) {
+      pullFromDrive(true);
+    }
+  });
+
+  // Empurra para o Drive antes de fechar (best effort)
+  window.addEventListener('beforeunload', () => {
+    if (gdriveAccessToken && gdrivePushTimer) {
+      clearTimeout(gdrivePushTimer);
+      // navigator.sendBeacon não suporta PATCH com auth, então usamos fetch keepalive
+      try {
+        const content = JSON.stringify(state);
+        if (gdriveFileId) {
+          fetch(`https://www.googleapis.com/upload/drive/v3/files/${gdriveFileId}?uploadType=media`, {
+            method: 'PATCH',
+            headers: {
+              'Authorization': 'Bearer ' + gdriveAccessToken,
+              'Content-Type': 'application/json'
+            },
+            body: content,
+            keepalive: true
+          });
+        }
+      } catch (e) {}
+    }
+  });
+
+  renderAll();
+
+  // Auto-refresh every minute (alerts + agenda "now" line depend on time)
+  setInterval(renderHeader, 60000);
+  setInterval(() => {
+    if (document.getElementById('tab-overview').classList.contains('active')) {
+      renderAlerts();
+    }
+    if (document.getElementById('tab-agenda').classList.contains('active')
+        && agendaDataAtual === todayISO()) {
+      renderAgenda();
+    }
+  }, 60000);
+
+  // Pull periódico do Drive (a cada 90s) — só quando conectado e aba visível
+  setInterval(() => {
+    if (gdriveAccessToken && gdriveInitialSyncDone && !document.hidden && !gdriveSyncInProgress) {
+      pullFromDrive(true);
+    }
+  }, 90000);
+
+  // Atualiza display de "última sincronização" a cada 30s
+  setInterval(() => {
+    if (gdriveAccessToken && gdriveLastSync) {
+      setSyncStatus('connected');
+    }
+  }, 30000);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
